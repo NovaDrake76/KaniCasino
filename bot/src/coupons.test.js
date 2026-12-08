@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { nextDropAt, windowOf } = require("./coupons");
+const { nextDropAt, windowOf, perDayOf, partEnd } = require("./coupons");
 const { couponMessage } = require("./embeds");
 
 const HOUR = 60 * 60 * 1000;
@@ -16,6 +16,34 @@ test("a drop lands inside today's window while there is room, and tomorrow's onc
     const when = nextDropAt(at("2026-10-28T00:00:00Z"), Math.random, hours);
     assert.ok(when >= at("2026-10-28T12:00:00Z") && when < at("2026-10-28T12:00:00Z") + 11 * HOUR);
   }
+});
+
+test("two drops a day land one in each half of the window", () => {
+  const hours = { from: 12, to: 23 };
+  const half = at("2026-12-08T17:30:00Z");
+  assert.strictEqual(nextDropAt(at("2026-12-08T08:00:00Z"), () => 0, hours, 2), at("2026-12-08T12:00:00Z"));
+  assert.ok(nextDropAt(at("2026-12-08T08:00:00Z"), () => 0.999999, hours, 2) < half);
+  assert.strictEqual(nextDropAt(at("2026-12-08T16:00:00Z"), () => 0, hours, 2), at("2026-12-08T16:00:00Z"));
+  // after the first drop the next one waits for the second half, and after that for tomorrow
+  assert.strictEqual(partEnd(at("2026-12-08T13:10:00Z"), hours, 2), half);
+  assert.strictEqual(nextDropAt(partEnd(at("2026-12-08T13:10:00Z"), hours, 2), () => 0, hours, 2), half);
+  assert.strictEqual(nextDropAt(partEnd(at("2026-12-08T20:00:00Z"), hours, 2), () => 0, hours, 2), at("2026-12-09T12:00:00Z"));
+  assert.strictEqual(nextDropAt(partEnd(at("2026-12-08T23:40:00Z"), hours, 2), () => 0, hours, 2), at("2026-12-09T12:00:00Z"));
+  for (let i = 0; i < 200; i++) {
+    const first = nextDropAt(at("2026-12-09T00:00:00Z"), Math.random, hours, 2);
+    const second = nextDropAt(partEnd(first, hours, 2), Math.random, hours, 2);
+    assert.ok(first >= at("2026-12-09T12:00:00Z") && first < at("2026-12-09T17:30:00Z"));
+    assert.ok(second >= at("2026-12-09T17:30:00Z") && second < at("2026-12-09T23:00:00Z"));
+  }
+});
+
+test("one drop a day keeps the old schedule: after a drop, tomorrow's window", () => {
+  const hours = { from: 12, to: 23 };
+  assert.strictEqual(nextDropAt(partEnd(at("2026-12-08T13:10:00Z"), hours, 1), () => 0, hours, 1), at("2026-12-09T12:00:00Z"));
+  assert.strictEqual(perDayOf(undefined), 1);
+  assert.strictEqual(perDayOf("2"), 2);
+  assert.strictEqual(perDayOf("0"), 1);
+  assert.strictEqual(perDayOf("lots"), 1);
 });
 
 test("a window that makes no sense falls back to the default", () => {
