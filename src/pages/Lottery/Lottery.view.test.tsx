@@ -140,10 +140,9 @@ describe("the lottery page view", () => {
     const details = screen.getByTestId("draw-details");
     expect(details.textContent).toContain(SEED_HASH);
     expect(details.textContent).toContain(SEED);
-    await act(async () => {
-      fireEvent.click(within(details).getByRole("button", { name: "Check the numbers" }));
-    });
-    expect(screen.getByTestId("check-result").textContent).toBe("Checked in your browser: the seed matches its hash and draws 5, 7, 19.");
+    fireEvent.click(within(details).getByRole("button", { name: "Check the numbers" }));
+    // the hashes are worked out by the browser's crypto, which answers when it likes
+    expect((await screen.findByTestId("check-result")).textContent).toBe("Checked in your browser: the seed matches its hash and draws 5, 7, 19.");
   });
 
   it("keeps the last draw under a placeholder while a first replay is drawing, then shows it", async () => {
