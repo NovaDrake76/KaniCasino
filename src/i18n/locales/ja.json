@@ -1479,6 +1479,8 @@
       "yourItems": "持ち物 · {{n}}",
       "yours": "所持済み"
     },
+    "jolliness": "ジョリー度",
+    "jollinessTip": "ビンの残高が{{percent}}%アップ中！",
     "xmasIntro": {
       "jolly": "ジョリー・ダイス",
       "steps": {

@@ -1479,6 +1479,8 @@
       "yourItems": "Deine Items · {{n}}",
       "yours": "Deins"
     },
+    "jolliness": "Fröhlichkeitsstufe",
+    "jollinessTip": "Das Glas gibt {{percent}}% mehr Guthaben!",
     "xmasIntro": {
       "jolly": "Jolly Daisu",
       "steps": {

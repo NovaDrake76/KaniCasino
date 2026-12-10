@@ -48,7 +48,11 @@ const potSize = (bonusAmount, now = new Date()) => Math.floor(bonusAmount * mult
 // what the pot's status says about the event, or null while it is off
 const eventOf = (now = new Date()) => {
   const rate = bonusRate(now);
-  return rate > 0 ? { key: KEY, rate, endsAt: endAt().toISOString() } : null;
+  if (!(rate > 0)) return null;
+  const start = startAt().getTime();
+  // each step with the moment it begins, so the card can draw where the event stands
+  const tiers = TIERS.map((t) => ({ rate: t.rate, from: new Date(start + t.fromDay * DAY_MS).toISOString() }));
+  return { key: KEY, rate, endsAt: endAt().toISOString(), tiers };
 };
 
 // her talk about the event, shown once per account (User.seenIntros) to players far enough along to know her

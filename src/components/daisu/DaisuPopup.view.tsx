@@ -5,6 +5,7 @@ import { FaGift } from "react-icons/fa";
 import { BsDoorOpen } from "react-icons/bs";
 import BonusTicket from "./BonusTicket";
 import DaisuArt from "./DaisuArt";
+import EventBar from "./EventBar";
 import JarReadout from "./JarReadout";
 import SpeechBubble from "./SpeechBubble";
 import StillThere from "./StillThere";
@@ -26,6 +27,7 @@ const DaisuPopupView: React.FC<DaisuViewProps> = ({
   pending,
   untilFull,
   fullBonusPct,
+  eventLine,
   takeFromJar,
   asking,
   askSpot,
@@ -112,6 +114,7 @@ const DaisuPopupView: React.FC<DaisuViewProps> = ({
           pending={pending}
         />
       )}
+      {eventLine && <EventBar line={eventLine} />}
     </div>
 
     <div className="flex flex-col gap-2 px-4 pb-4 pt-3">

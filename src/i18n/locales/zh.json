@@ -1479,6 +1479,8 @@
       "yourItems": "你的物品 · {{n}}",
       "yours": "已拥有"
     },
+    "jolliness": "欢乐等级",
+    "jollinessTip": "罐子正在多给 {{percent}}% 的余额！",
     "xmasIntro": {
       "jolly": "欢乐 Daisu",
       "steps": {

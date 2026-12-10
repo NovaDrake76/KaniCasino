@@ -59,7 +59,7 @@ describe("the christmas pot", () => {
     const read = await status(user);
     expect(read.body.full).toBe(paid);
     expect(read.body.amount).toBe(paid);
-    expect(read.body.event).toEqual({ key: "xmas", rate, endsAt: xmas.endAt().toISOString() });
+    expect(read.body.event).toMatchObject({ key: "xmas", rate, endsAt: xmas.endAt().toISOString() });
 
     const res = await claim(user);
 

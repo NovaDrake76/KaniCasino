@@ -1479,6 +1479,8 @@
       "yourItems": "Tes objets · {{n}}",
       "yours": "À toi"
     },
+    "jolliness": "Niveau de joie",
+    "jollinessTip": "Le bocal donne {{percent}} % de solde en plus !",
     "xmasIntro": {
       "jolly": "Joyeuse Daisu",
       "steps": {

@@ -47,7 +47,16 @@ describe("the christmas event", () => {
     });
 
     it("tells the pot's status which event runs, at what rate and until when", () => {
-      expect(xmas.eventOf(day(8))).toEqual({ key: "xmas", rate: 0.5, endsAt: "2027-01-02T03:00:00.000Z" });
+      expect(xmas.eventOf(day(8))).toEqual({
+        key: "xmas",
+        rate: 0.5,
+        endsAt: "2027-01-02T03:00:00.000Z",
+        tiers: [
+          { rate: 0.25, from: "2026-12-12T03:00:00.000Z" },
+          { rate: 0.5, from: "2026-12-19T03:00:00.000Z" },
+          { rate: 1, from: "2026-12-26T03:00:00.000Z" },
+        ],
+      });
       expect(xmas.eventOf(day(21))).toBeNull();
     });
 

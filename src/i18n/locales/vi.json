@@ -1479,6 +1479,8 @@
       "yourItems": "Đồ của bạn · {{n}}",
       "yours": "Của bạn"
     },
+    "jolliness": "Mức độ vui vẻ",
+    "jollinessTip": "Chiếc hũ đang cho thêm {{percent}}% số dư!",
     "xmasIntro": {
       "jolly": "Jolly Daisu",
       "steps": {

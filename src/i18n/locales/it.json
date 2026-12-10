@@ -1479,6 +1479,8 @@
       "yourItems": "I tuoi oggetti · {{n}}",
       "yours": "Tuo"
     },
+    "jolliness": "Livello di allegria",
+    "jollinessTip": "Il barattolo sta dando il {{percent}}% di saldo in più!",
     "xmasIntro": {
       "jolly": "Jolly Daisu",
       "steps": {

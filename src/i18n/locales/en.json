@@ -1479,6 +1479,8 @@
       "yourItems": "Your items · {{n}}",
       "yours": "Yours"
     },
+    "jolliness": "Jolliness level",
+    "jollinessTip": "The jar is giving {{percent}}% more balance!",
     "xmasIntro": {
       "jolly": "Jolly Daisu",
       "steps": {

@@ -21,6 +21,7 @@ import type { UnlockKey } from "../../services/daisu/ShopService";
 import { itemWords } from "./shop/shopCopy";
 import type { BonusView, Expression, Line, Pop, Run, Stage } from "./Daisu.types";
 import { useIntroPending } from "./xmasLook";
+import { eventLine } from "./eventSteps";
 import { expressionFor } from "./daisuFace";
 import i18n from "../../i18n";
 import { play } from "../../services/sound/sound";
@@ -688,6 +689,7 @@ export const useDaisu = () => {
     settling,
     untilFull,
     fullBonusPct,
+    eventLine: eventLine(status?.event, now),
     creditSharePct,
     takeFromJar,
     asking,

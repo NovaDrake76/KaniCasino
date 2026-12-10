@@ -1479,6 +1479,8 @@
       "yourItems": "내 아이템 · {{n}}",
       "yours": "보유 중"
     },
+    "jolliness": "졸리 레벨",
+    "jollinessTip": "항아리가 잔액을 {{percent}}% 더 주고 있어요!",
     "xmasIntro": {
       "jolly": "졸리 다이스",
       "steps": {
