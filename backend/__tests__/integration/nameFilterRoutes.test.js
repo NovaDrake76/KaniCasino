@@ -51,14 +51,15 @@ describe("registering", () => {
   });
 
   it("lets an ordinary name through", async () => {
-    const res = await signUp(`Reimu-${uniqueSuffix()}`);
+    const res = await signUp("Reimu");
     expect(res.status).toBe(200);
     expect(res.body.token).toBeTruthy();
   });
 
   it("lets a real name that looks like a collision through", async () => {
+    // bare names: digits read as letters to the filter, so a random tail could spell a term of its own
     for (const name of ["Cockburn", "Scunthorpe", "Analyst", "Negroni"]) {
-      const res = await signUp(`${name}${uniqueSuffix()}`);
+      const res = await signUp(name);
       expect(res.status).toBe(200);
     }
   });
