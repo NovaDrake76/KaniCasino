@@ -25,6 +25,7 @@ import GiftPrompt from "./components/header/GiftPrompt";
 import DaisuDock from "./components/daisu";
 import TourOverlay from "./components/daisu/tour/TourOverlay";
 import HelpOverlay from "./components/daisu/tour/HelpOverlay";
+import XmasIntro from "./components/daisu/intro";
 import ChatDock, { ChatToggle, useChatDock } from "./components/chat/ChatDock";
 import { pushDrop } from "./components/header/liveDrop";
 import { onRainSoon } from "./services/chat/RainService";
@@ -352,6 +353,7 @@ function App() {
                 <DaisuDock />
                 <TourOverlay />
                 <HelpOverlay />
+                <XmasIntro />
               </SkeletonTheme>
             </Router>
         </Suspense>

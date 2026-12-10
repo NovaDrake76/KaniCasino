@@ -47,6 +47,14 @@ const ITEMS = [
   ...CHARMS.map(([game, level, price]) => ({ key: `${game}Charm`, kind: "charm", price, level, xp: CHARM_XP, game })),
 ].sort((a, b) => a.level - b.level || a.price - b.price);
 
+// sold only while an event runs, to any level, and kept for good. off the ladder, so they never take one of its places
+const EVENT_ITEMS = [
+  { key: "xmasBauble", kind: "boost", price: 25000, level: 0, xp: 0.01, event: "xmas" },
+  { key: "xmasWreath", kind: "boost", price: 100000, level: 0, xp: 0.05, event: "xmas" },
+  { key: "xmasStar", kind: "boost", price: 250000, level: 0, xp: 0.09, event: "xmas" },
+];
+const EVERY_ITEM = [...ITEMS, ...EVENT_ITEMS];
+
 // the shelf shows what is held plus this many of the items after it, in order; the rest stay a mystery until something is bought
 const REVEAL_AHEAD = 8;
 // what the perks are worth: the charm leans the daily gift like the discord boost does, the seal is the fee its holder's
@@ -56,16 +64,16 @@ const SEAL_FEE_RATE = 0.02;
 const GOLDEN_TICKET_SHARE = 0.15;
 const RAIN_COAT_WEIGHT = 1.5;
 
-const itemOf = (key) => ITEMS.find((item) => item.key === key) || null;
+const itemOf = (key) => EVERY_ITEM.find((item) => item.key === key) || null;
 
 // the account's xp multipliers from what it holds: `all` is one plus every boost, a game key is its charm. a sum,
 // never an increment, so it can always be recomputed from the unlocks
 const boostsOf = (keys) => {
-  const held = ITEMS.filter((item) => keys.includes(item.key));
+  const held = EVERY_ITEM.filter((item) => keys.includes(item.key));
   const out = { all: 1 + held.filter((i) => i.kind === "boost").reduce((sum, i) => sum + i.xp, 0) };
   for (const charm of held.filter((i) => i.kind === "charm")) out[charm.game] = charm.xp;
   out.all = Math.round(out.all * 100) / 100;
   return out;
 };
 
-module.exports = { ITEMS, itemOf, boostsOf, CHARM_GAMES, CHARM_XP, REVEAL_AHEAD, GIFT_CHARM_TILT, SEAL_FEE_RATE, GOLDEN_TICKET_SHARE, RAIN_COAT_WEIGHT };
+module.exports = { ITEMS, EVENT_ITEMS, itemOf, boostsOf, CHARM_GAMES, CHARM_XP, REVEAL_AHEAD, GIFT_CHARM_TILT, SEAL_FEE_RATE, GOLDEN_TICKET_SHARE, RAIN_COAT_WEIGHT };

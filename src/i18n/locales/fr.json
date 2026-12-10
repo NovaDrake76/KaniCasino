@@ -1434,6 +1434,18 @@
           "name": "Pierre Philosophale",
           "pitch": "Elle change les mises en XP. Ce qu'elle a toujours fait, mais plus vite."
         },
+        "xmasBauble": {
+          "name": "Boule de Noël",
+          "pitch": "En verre. Ne la laisse pas tomber comme ton solde."
+        },
+        "xmasWreath": {
+          "name": "Couronne de Noël",
+          "pitch": "Accroche-la à ta porte. Les voisins croiront que tout va bien pour toi."
+        },
+        "xmasStar": {
+          "name": "Étoile",
+          "pitch": "Le sommet du sapin. Le plus près que tu seras jamais du sommet du classement."
+        },
         "spyglass": {
           "about": "Ouvre les stats en direct sous les jeux : ton bénéfice, tes victoires, tes défaites et ce que tu as misé pendant la session, avec une courbe de l'évolution.",
           "getIt": "Obtenir la Longue-vue",
@@ -1453,14 +1465,68 @@
       "showAll": "Afficher tous les objets",
       "showLess": "Replier l'étagère",
       "soon": "Achète un objet pour découvrir la suite.",
+      "tipBuyAny": "{{price}} · clique pour acheter",
       "tipBuy": "{{price}} · niveau {{n}} · clique pour acheter",
       "tipLevel": "Niveau {{n}} requis · tu es niveau {{level}}",
       "tipShort": "{{price}} · il te manque {{amount}}",
       "title": "Boutique de Daisu",
       "unlocked": "Débloqué",
+      "xmas": {
+        "opened": "Accrochée. Chaque mise à partir de maintenant rapporte {{pct}}% de plus, bien après Noël.",
+        "what": "+{{pct}}% d'XP sur chaque jeu. En vente jusqu'à la fin de l'année."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Tes objets · {{n}}",
       "yours": "À toi"
+    },
+    "xmasIntro": {
+      "jolly": "Joyeuse Daisu",
+      "steps": {
+        "0": {
+          "line": "Bonjour, M. le Joueur. Il faut qu'on parle.",
+          "reply": "Salut Daisu."
+        },
+        "1": {
+          "line": "Ça fait un moment que tu traînes ici, et on a beaucoup parié ensemble, pas vrai ?",
+          "reply": "C'est vrai."
+        },
+        "2": {
+          "line": "Eh bien, le truc, c'est que... tout ça touche à sa fin. C'était amusant tant que ça a duré, et même si tu es vraiment nul aux paris... je me suis bien amusée avec toi.",
+          "reply": "Comment ça ?"
+        },
+        "3": {
+          "line": "C-ce n'est pas comme si tu allais me manquer, espèce de crétin ! Je dis juste que je ne serai plus là, c'est tout ! Alors dis au revoir et disparais de ma vue !",
+          "reply": "Tu vas où ?"
+        },
+        "4": {
+          "line": "En vacances. Je reviens l'année prochaine.",
+          "reply": "Ah, donc tu fais juste une pause."
+        },
+        "5": {
+          "line": "Ouais, je t'ai fait peur ? Oh non, tu allais presque pleurer ! T'es trop drôle, M. le Joueur.",
+          "reply": "Et le bonus ?"
+        },
+        "6": {
+          "line": "Oui, c'est justement de ça que je voulais te parler. Jusqu'à la fin du mois, ce n'est pas moi qui te donnerai les bonus.",
+          "reply": "Et qui, alors ?"
+        },
+        "7": {
+          "line": "Joyeuse Daisu.",
+          "reply": "Joyeuse Daisu ?"
+        },
+        "8": {
+          "line": "Bonjour, je suis Joyeuse Daisu. Ce pot que je tiens est spécial ! Tu comprends ce que ça veut dire ?",
+          "reply": "Tu parles de quoi, Daisu ?"
+        },
+        "9": {
+          "line": "C'est Joyeuse Daisu !",
+          "reply": "D'accord, pardon, Joyeuse Daisu."
+        },
+        "10": {
+          "line": "Ce pot va devenir de plus en plus joyeux à l'approche de Noël. Tu recevras plus de bonus que d'habitude, et au plus fort de Noël tu recevras 100% de plus du pot ! Alors pense à toujours le vérifier ! La boutique a aussi des objets pour une durée limitée. Tu comprends ?",
+          "reply": "Oui !"
+        }
+      }
     },
     "ticket": {
       "yours": "Ton bonus",

@@ -18,7 +18,7 @@ import { showDaisu } from "../daisu/tour/tourEvents";
 import { serverNow } from "../../services/serverClock";
 import i18n from "../../i18n";
 import { play } from "../../services/sound/sound";
-import { BUST } from "../daisu/daisuArtFiles";
+import { useFlats } from "../daisu/xmasLook";
 
 interface IBonus {
   bonusDate: string;
@@ -34,6 +34,7 @@ interface IBonus {
 // state instead offers the ad (+KP) alongside the countdown. the ad is always optional: when
 // the countdown reaches zero the bonus takes over and any un-watched ad offer just goes away.
 const ClaimBonus: React.FC<IBonus> = ({ bonusDate, userData, potMode = false, onOpen }) => {
+  const flats = useFlats();
   const [bonusAvailable, setBonusAvailable] = useState(false);
   const [timeLeft, setTimeLeft] = useState("");
   const [loadingBonus, setLoadingBonus] = useState(false);
@@ -168,7 +169,7 @@ const ClaimBonus: React.FC<IBonus> = ({ bonusDate, userData, potMode = false, on
           pulse={bonusAvailable}
           text={
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <img src={BUST} alt="" className="-my-1 h-8 w-8 object-contain object-top" />
+              <img src={flats.bust} alt="" className="-my-1 h-8 w-8 object-contain object-top" />
               {bonusAvailable ? i18n.t("bonus.claim") : i18n.t("bonus.nextIn", { time: timeLeft })}
             </span>
           }

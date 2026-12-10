@@ -69,6 +69,46 @@ describe("her shop shelf", () => {
     expect(screen.queryByText("???")).toBeNull();
   });
 
+  it("sells the christmas decorations to a level 1 player with the line saying when the sale ends, and drops that line once one is held", () => {
+    const decoration = (over: Partial<ShopItem>) => item({ kind: "boost", level: 0, event: "xmas", ...over });
+    const held = shop(1, [
+      decoration({ key: "xmasBauble", price: 25000, xp: 0.01 }),
+      decoration({ key: "xmasWreath", price: 100000, xp: 0.05 }),
+      decoration({ key: "xmasStar", price: 250000, xp: 0.09, owned: true, via: "bought" }),
+    ]);
+    held.walletBalance = 30000;
+    held.xpBoost = { all: 1.09 };
+    const { unmount } = render(<ShopShelf shop={held} onPick={vi.fn()} />);
+
+    const bauble = screen.getByRole("button", { name: /^bauble/i });
+    expect(bauble.getAttribute("data-state")).toBe("open");
+    // nothing to wait for: no level is named, not even 0
+    expect(bauble.getAttribute("aria-label")).toBe("Bauble, K₽ 25,000 · click to buy");
+    expect(screen.getByRole("button", { name: /^wreath/i }).getAttribute("data-state")).toBe("short");
+    expect(screen.getByText("+1% XP on every game. Sold until the end of the year.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^star/i })).toBeNull();
+    unmount();
+
+    render(<OwnedItems shop={held} onPick={vi.fn()} />);
+    expect(screen.getByText("+9% XP")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^star/i }).getAttribute("data-state")).toBe("owned");
+    expect(screen.getByText("+9% XP on every bet, for good.")).toBeTruthy();
+    expect(screen.queryByText(/until the end of the year/)).toBeNull();
+  });
+
+  it("leaves the level row off the card of an item any level can buy", () => {
+    const { unmount } = render(
+      <BuyCard item={item({ key: "xmasBauble", kind: "boost", price: 25000, level: 0, xp: 0.01, event: "xmas" })} walletBalance={30000} level={1} buying={false} onBuy={vi.fn()} onClose={vi.fn()} />
+    );
+    expect(screen.queryByText("Needs")).toBeNull();
+    expect(screen.getByText("+1% XP on every game. Sold until the end of the year.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: /buy for/i }) as HTMLButtonElement).disabled).toBe(false);
+    unmount();
+
+    render(<BuyCard item={item({})} walletBalance={6240} level={6} buying={false} onBuy={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByText("Needs")).toBeTruthy();
+  });
+
   it("asks before buying, and will not sell what the wallet cannot cover", () => {
     const onBuy = vi.fn();
     const { unmount } = render(<BuyCard item={item({})} walletBalance={6240} level={6} buying={false} onBuy={onBuy} onClose={vi.fn()} />);

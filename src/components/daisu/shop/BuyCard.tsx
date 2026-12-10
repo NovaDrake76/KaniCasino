@@ -70,9 +70,11 @@ const BuyCard = ({ item, walletBalance, level, buying, onBuy, onClose, onShowMe 
                 <Monetary value={item.price} />
               </b>
             </Row>
-            <Row label={t("needs")}>
-              <b className={tooLow ? "text-accent-amber" : ""}>{t("level", { n: item.level })}</b>
-            </Row>
+            {item.level > 0 && (
+              <Row label={t("needs")}>
+                <b className={tooLow ? "text-accent-amber" : ""}>{t("level", { n: item.level })}</b>
+              </Row>
+            )}
             <Row label={t("after")}>
               <b className={short ? "text-red-400" : "text-green-400"}>{short ? t("short", { amount: kp(-after) }) : <Monetary value={after} />}</b>
             </Row>

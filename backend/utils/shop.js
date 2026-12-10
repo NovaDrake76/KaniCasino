@@ -5,7 +5,8 @@ const ChatMessage = require("../models/ChatMessage");
 const Marketplace = require("../models/Marketplace");
 const PredictionTrade = require("../models/PredictionTrade");
 const beta = require("./beta");
-const { ITEMS, itemOf, boostsOf, REVEAL_AHEAD } = require("./shopCatalog");
+const { ITEMS, EVENT_ITEMS, itemOf, boostsOf, REVEAL_AHEAD } = require("./shopCatalog");
+const xmas = require("./xmas");
 const { runAtomic, recordTransaction, WITHOUT_INVENTORY, TX } = require("./economy");
 const { getIo } = require("./realtime");
 const verification = require("./verification");
@@ -78,12 +79,22 @@ const revealedFor = (held) => {
   return ITEMS.filter((item) => keys.includes(item.key) || ++ahead <= REVEAL_AHEAD);
 };
 
+// whether an event's item can be bought right now
+const EVENT_ON = { xmas: xmas.isOn };
+const onSale = (item, now = new Date()) => !!EVENT_ON[item.event] && EVENT_ON[item.event](now);
+
+// an event's items: on the shelf while it runs, and afterwards only for whoever bought one
+const eventShelf = (held, now = new Date()) => {
+  const keys = keysOf(held);
+  return EVENT_ITEMS.filter((item) => keys.includes(item.key) || onSale(item, now));
+};
+
 async function viewFor(user) {
   const held = await heldBy(user);
   const shown = revealedFor(held);
   const hidden = ITEMS.length - shown.length;
   return {
-    items: shown.map((item) => {
+    items: [...eventShelf(held), ...shown].map((item) => {
       const mine = held.find((u) => u.key === item.key);
       return { ...item, owned: !!mine, via: mine ? mine.via : null };
     }),
@@ -101,8 +112,9 @@ async function buy(user, key) {
   const item = itemOf(key);
   if (!item) return { code: 404, body: { message: "That is not in the shop" } };
   const held = await heldBy(user);
-  // an item still off the shelf cannot be bought by guessing its name
-  if (!revealedFor(held).some((shown) => shown.key === key)) return { code: 404, body: { message: "That is not in the shop" } };
+  // an item still off the shelf cannot be bought by guessing its name, and an event's item is off it once the event ends
+  const shelved = item.event ? eventShelf(held) : revealedFor(held);
+  if (!shelved.some((shown) => shown.key === key)) return { code: 404, body: { message: "That is not in the shop" } };
   if (held.some((u) => u.key === key)) {
     return { code: 200, body: { bought: false, alreadyOwned: true, key, unlocks: keysOf(held), shop: await viewFor(user) } };
   }

@@ -1434,6 +1434,18 @@
           "name": "Pedra Filosofal",
           "pitch": "Transforma apostas em XP. Que é o que sempre fez, só que mais rápido."
         },
+        "xmasBauble": {
+          "name": "Bola de Natal",
+          "pitch": "É de vidro. Não deixa cair igual você deixa cair seu saldo."
+        },
+        "xmasWreath": {
+          "name": "Guirlanda",
+          "pitch": "Pendura na sua porta. Os vizinhos vão achar que você tá bem de vida."
+        },
+        "xmasStar": {
+          "name": "Estrela",
+          "pitch": "O topo da árvore. O mais perto que você vai chegar do topo do ranking."
+        },
         "spyglass": {
           "about": "Abre as estatísticas ao vivo embaixo dos jogos: seu lucro, vitórias, derrotas e quanto você apostou na sessão, com um gráfico de como está indo.",
           "getIt": "Pegar a Luneta",
@@ -1453,14 +1465,68 @@
       "showAll": "Mostrar todos os itens",
       "showLess": "Recolher a prateleira",
       "soon": "Compre um item pra descobrir o que vem depois.",
+      "tipBuyAny": "{{price}} · clique pra comprar",
       "tipBuy": "{{price}} · nível {{n}} · clique pra comprar",
       "tipLevel": "Precisa do nível {{n}} · você está no nível {{level}}",
       "tipShort": "{{price}} · faltam {{amount}}",
       "title": "Loja da Daisu",
       "unlocked": "Desbloqueado",
+      "xmas": {
+        "opened": "Pendurada. Toda aposta daqui em diante rende {{pct}}% a mais, mesmo depois do Natal.",
+        "what": "+{{pct}}% de XP em todo jogo. À venda até o fim do ano."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Seus itens · {{n}}",
       "yours": "Seu"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Olá, Sr. Apostador. A gente precisa conversar.",
+          "reply": "Oi, Daisu."
+        },
+        "1": {
+          "line": "Você já tá por aqui faz um tempo, e a gente apostou bastante junto, né?",
+          "reply": "Verdade."
+        },
+        "2": {
+          "line": "Então, a questão é que... isso tá chegando ao fim. Foi divertido enquanto durou, e mesmo você sendo tão ruim em apostas... eu me diverti com você.",
+          "reply": "Como assim?"
+        },
+        "3": {
+          "line": "N-não é que eu vá sentir sua falta, seu idiota! Só tô dizendo que eu não vou mais estar aqui e pronto! Então se despede e some da minha frente!",
+          "reply": "Pra onde você vai?"
+        },
+        "4": {
+          "line": "Férias. Volto ano que vem.",
+          "reply": "Ah, então você só vai dar uma pausa."
+        },
+        "5": {
+          "line": "É, te assustei? Ai não, você quase chorou! Você é muito divertido, Sr. Apostador.",
+          "reply": "E o bônus?"
+        },
+        "6": {
+          "line": "É, era sobre isso que eu queria falar. No resto deste mês, não vou ser eu que vou te dar os bônus.",
+          "reply": "E quem vai?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Olá, eu sou a Jolly Daisu. Esse pote que eu tô segurando é especial! Você entende o que isso significa?",
+          "reply": "Do que você tá falando, Daisu?"
+        },
+        "9": {
+          "line": "É Jolly Daisu!",
+          "reply": "Tá, desculpa, Jolly Daisu."
+        },
+        "10": {
+          "line": "Esse pote vai ficando cada vez mais animado conforme o Natal chega. Você vai ganhar mais bônus que o normal, e no auge do Natal vai receber 100% a mais do pote! Então não esquece de sempre conferir! A loja também tem itens por tempo limitado. Entendeu?",
+          "reply": "Sim!"
+        }
+      }
     },
     "ticket": {
       "yours": "Seu bônus",

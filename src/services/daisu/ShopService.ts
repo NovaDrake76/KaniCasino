@@ -30,6 +30,8 @@ export interface ShopItem {
   via: "bought" | "history" | null;
   // it opens something that needs a verified account from the lock date, like the market
   verified?: boolean;
+  // sold only while this event runs, to any level; whoever bought one keeps it after
+  event?: "xmas";
 }
 
 // the account's xp multipliers: `all` for every bet, a game key for its charm

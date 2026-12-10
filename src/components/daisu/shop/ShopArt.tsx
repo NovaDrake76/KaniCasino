@@ -32,6 +32,9 @@ const ART: Record<string, PixelIconName> = {
   goldenAbacus: "goldabacus",
   observatory: "observatory",
   philosopherStone: "stone",
+  xmasBauble: "bauble",
+  xmasWreath: "wreath",
+  xmasStar: "xmasstar",
 };
 
 // a charm wears its game's own art where the game has one, a pixel icon otherwise

@@ -2,7 +2,9 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Monetary from "../Monetary";
 import { ART_HEIGHT, ART_WIDTH, JAR } from "./daisuParts";
-import { BUST, PART } from "./daisuArtFiles";
+import { PART, XMAS } from "./daisuArtFiles";
+import { HAT_HEADROOM } from "./xmasParts";
+import { useFestive, useFlats } from "./xmasLook";
 import { EXPRESSIONS, jarStage, type Expression } from "./daisuFace";
 import { useTalking } from "./speechStore";
 import type { Pop, Run } from "./Daisu.types";
@@ -47,9 +49,9 @@ const runMotion = (state: Run["state"]) => {
   return { animate: { opacity: 1, y: 0, x: 0 }, transition: { duration: 0.15 } };
 };
 
-const Layer = ({ part, hidden, className, style }: { part: string; hidden?: boolean; className?: string; style?: CSSProperties }) => (
+const Layer = ({ src, hidden, className, style }: { src: string; hidden?: boolean; className?: string; style?: CSSProperties }) => (
   <img
-    src={PART(part)}
+    src={src}
     alt=""
     draggable={false}
     aria-hidden
@@ -61,6 +63,13 @@ const Layer = ({ part, hidden, className, style }: { part: string; hidden?: bool
 
 // the jar shakes and glows about its own middle, not the middle of the drawing it sits in
 const JAR_PIVOT = { transformOrigin: `${JAR.left + JAR.width / 2}% ${JAR.top + JAR.height / 2}%` };
+
+// the hat reaches above her drawing, so while she wears it the whole stack shrinks into the same box, standing where she stood
+const XMAS_FIT = 1 / (1 + HAT_HEADROOM);
+const XMAS_STACK = { transform: `scale(${XMAS_FIT})`, transformOrigin: "50% 100%" };
+const HAT = { top: `${-HAT_HEADROOM * 100}%`, height: `${(1 + HAT_HEADROOM) * 100}%` };
+// where a height on her drawing lands in the box once the stack is scaled from its bottom edge
+const inBox = (pct: number, fit: number) => 100 - (100 - pct) * fit;
 
 // the mouth she is wearing this frame: closed, then one of her expression's open shapes
 const mouthNow = (expression: Expression, talking: boolean, frame: number) => {
@@ -76,6 +85,8 @@ const DaisuArt = ({ fill, expression, shaking, hopping, bust, className, onJar, 
   const stage = jarStage(level);
   const talking = useTalking();
   const [frame, setFrame] = useState(0);
+  const festive = useFestive();
+  const flats = useFlats();
 
   useEffect(() => {
     if (!talking) {
@@ -87,51 +98,55 @@ const DaisuArt = ({ fill, expression, shaking, hopping, bust, className, onJar, 
   }, [talking]);
 
   if (bust) {
-    return <img src={BUST} alt="" draggable={false} className={className} />;
+    return <img src={flats.bust} alt="" draggable={false} className={className} />;
   }
 
   const look = EXPRESSIONS[expression];
   const mouth = mouthNow(expression, talking, frame);
+  const fit = festive ? XMAS_FIT : 1;
   // the next jar is mounted unseen, so the drawing never blinks as the pot fills past a quarter
   const jars = [...new Set([stage, Math.min(4, stage + 1)])];
 
   return (
     <div className={`relative select-none ${className || ""}`} style={{ aspectRatio: RATIO }}>
-      <div className={`relative h-full w-full ${hopping ? "daisu-hop" : "daisu-bob"}`}>
-        <Layer part="base" />
-        {jars.map((i) => (
-          <Layer
-            key={i}
-            part={`jar-${i}`}
-            hidden={i !== stage}
+      <div className="relative h-full w-full" style={festive ? XMAS_STACK : undefined}>
+        <div className={`relative h-full w-full ${hopping ? "daisu-hop" : "daisu-bob"}`}>
+          <Layer src={PART("base")} />
+          <div
             style={JAR_PIVOT}
-            className={`${shaking ? "daisu-shake" : ""} ${level >= 1 ? "daisu-glow" : ""}`}
+            className={`pointer-events-none absolute inset-0 ${shaking ? "daisu-shake" : ""} ${level >= 1 ? "daisu-glow" : ""}`}
+          >
+            {jars.map((i) => (
+              <Layer key={i} src={PART(`jar-${i}`)} hidden={i !== stage} />
+            ))}
+            {festive && <Layer src={XMAS("ribbon")} />}
+          </div>
+          {(["normal", "smug"] as const).map((eyes) => (
+            <Layer key={eyes} src={PART(`eyes-${eyes}`)} hidden={eyes !== look.eyes} />
+          ))}
+          {(["neutral", "smug", "angry"] as const).map((brows) => (
+            <Layer key={brows} src={PART(`brows-${brows}`)} hidden={brows !== look.brows} />
+          ))}
+          {(["closed", "open", "smug"] as const).map((shape) => (
+            <Layer key={shape} src={PART(`mouth-${shape}`)} hidden={shape !== mouth} />
+          ))}
+          {festive && <Layer src={XMAS("hat")} style={HAT} />}
+          <button
+            type="button"
+            onClick={onPoke}
+            aria-label={pokeLabel}
+            disabled={pokeLocked}
+            className="absolute inset-0 cursor-pointer border-none bg-transparent p-0 hover:border-none focus:outline-none disabled:cursor-default"
           />
-        ))}
-        {(["normal", "smug"] as const).map((eyes) => (
-          <Layer key={eyes} part={`eyes-${eyes}`} hidden={eyes !== look.eyes} />
-        ))}
-        {(["neutral", "smug", "angry"] as const).map((brows) => (
-          <Layer key={brows} part={`brows-${brows}`} hidden={brows !== look.brows} />
-        ))}
-        {(["closed", "open", "smug"] as const).map((shape) => (
-          <Layer key={shape} part={`mouth-${shape}`} hidden={shape !== mouth} />
-        ))}
-        <button
-          type="button"
-          onClick={onPoke}
-          aria-label={pokeLabel}
-          disabled={pokeLocked}
-          className="absolute inset-0 cursor-pointer border-none bg-transparent p-0 hover:border-none focus:outline-none disabled:cursor-default"
-        />
-        <button
-          type="button"
-          onClick={onJar}
-          aria-label={jarLabel}
-          data-tour="daisu-jar"
-          style={{ left: `${JAR.left}%`, top: `${JAR.top}%`, width: `${JAR.width}%`, height: `${JAR.height}%` }}
-          className="absolute cursor-pointer border-none bg-transparent p-0 hover:border-none focus:outline-none"
-        />
+          <button
+            type="button"
+            onClick={onJar}
+            aria-label={jarLabel}
+            data-tour="daisu-jar"
+            style={{ left: `${JAR.left}%`, top: `${JAR.top}%`, width: `${JAR.width}%`, height: `${JAR.height}%` }}
+            className="absolute cursor-pointer border-none bg-transparent p-0 hover:border-none focus:outline-none"
+          />
+        </div>
       </div>
       <AnimatePresence>
         {pops.map((p) => (
@@ -142,13 +157,13 @@ const DaisuArt = ({ fill, expression, shaking, hopping, bust, className, onJar, 
             exit={{ opacity: 0 }}
             transition={{ duration: 1.1, times: [0, 0.1, 0.7, 1] }}
             className="pointer-events-none absolute w-40 text-center text-lg font-extrabold text-accent-gold drop-shadow"
-            style={{ top: `${JAR.top}%`, left: `calc(50% - 5rem + ${p.x}px)` }}
+            style={{ top: `${inBox(JAR.top, fit)}%`, left: `calc(50% - 5rem + ${p.x}px)` }}
           >
             +<Monetary value={p.amount} />
           </motion.span>
         ))}
       </AnimatePresence>
-      <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: `${JAR.top + JAR.height + 2}%` }}>
+      <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: `${inBox(JAR.top + JAR.height + 2, fit)}%` }}>
         <AnimatePresence>
           {run && (
             <motion.div

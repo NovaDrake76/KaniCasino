@@ -1434,6 +1434,18 @@
           "name": "Stein der Weisen",
           "pitch": "Er macht aus Einsätzen XP. Was er immer tat, nur schneller."
         },
+        "xmasBauble": {
+          "name": "Christbaumkugel",
+          "pitch": "Aus Glas. Lass sie nicht fallen, so wie dein Guthaben."
+        },
+        "xmasWreath": {
+          "name": "Weihnachtskranz",
+          "pitch": "Häng ihn an deine Tür. Die Nachbarn denken dann, dir geht's gut."
+        },
+        "xmasStar": {
+          "name": "Stern",
+          "pitch": "Die Spitze vom Baum. Näher kommst du an die Spitze der Bestenliste nicht ran."
+        },
         "spyglass": {
           "about": "Öffnet die Live-Statistik unter den Spielen: dein Gewinn, deine Siege, Niederlagen und was du in dieser Sitzung eingesetzt hast, mit einer Kurve, wie es läuft.",
           "getIt": "Hol dir das Fernrohr",
@@ -1453,14 +1465,68 @@
       "showAll": "Alle Items zeigen",
       "showLess": "Regal einklappen",
       "soon": "Kauf einen Gegenstand, um zu sehen, was als Nächstes kommt.",
+      "tipBuyAny": "{{price}} · zum Kaufen klicken",
       "tipBuy": "{{price}} · Level {{n}} · zum Kaufen klicken",
       "tipLevel": "Braucht Level {{n}} · du bist Level {{level}}",
       "tipShort": "{{price}} · dir fehlen {{amount}}",
       "title": "Daisus Laden",
       "unlocked": "Freigeschaltet",
+      "xmas": {
+        "opened": "Hängt. Jeder Einsatz ab hier bringt {{pct}}% mehr, auch lange nach Weihnachten.",
+        "what": "+{{pct}}% XP bei jedem Spiel. Nur bis Jahresende im Laden."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Deine Items · {{n}}",
       "yours": "Deins"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Hallo, Herr Zocker. Wir müssen reden.",
+          "reply": "Hi Daisu."
+        },
+        "1": {
+          "line": "Du bist jetzt schon eine Weile hier, und wir haben zusammen ganz schön viel gezockt, oder?",
+          "reply": "Stimmt."
+        },
+        "2": {
+          "line": "Also, die Sache ist die... das geht zu Ende. Es hat Spaß gemacht, solange es ging, und auch wenn du so schlecht im Zocken bist... ich hatte Spaß mit dir.",
+          "reply": "Wie meinst du das?"
+        },
+        "3": {
+          "line": "E-es ist ja nicht so, dass ich dich vermissen werde, du Mistkerl! Ich sag nur, dass ich nicht mehr da sein werde, und das war's! Also sag tschüss und geh mir aus den Augen!",
+          "reply": "Wo gehst du hin?"
+        },
+        "4": {
+          "line": "Urlaub. Nächstes Jahr bin ich wieder da.",
+          "reply": "Ach, du machst also nur eine Pause."
+        },
+        "5": {
+          "line": "Ja, hab ich dich erschreckt? Oh nein, du hättest fast geweint! Mit dir macht's echt Spaß, Herr Zocker.",
+          "reply": "Und was ist mit dem Bonus?"
+        },
+        "6": {
+          "line": "Ja, genau darüber wollte ich mit dir reden. Für den Rest des Monats bin nicht ich diejenige, die dir die Boni gibt.",
+          "reply": "Und wer dann?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Hallo, ich bin Jolly Daisu. Dieser Topf, den ich halte, ist etwas Besonderes! Verstehst du, was das bedeutet?",
+          "reply": "Wovon redest du, Daisu?"
+        },
+        "9": {
+          "line": "Es heißt Jolly Daisu!",
+          "reply": "Okay, sorry, Jolly Daisu."
+        },
+        "10": {
+          "line": "Dieser Topf wird immer fröhlicher, je näher Weihnachten kommt. Du bekommst mehr Bonus als sonst, und auf dem Höhepunkt von Weihnachten bekommst du 100% mehr aus dem Topf! Also schau immer rein! Im Laden gibt es außerdem Artikel nur für kurze Zeit. Verstanden?",
+          "reply": "Ja!"
+        }
+      }
     },
     "ticket": {
       "yours": "Dein Bonus",

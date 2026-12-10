@@ -20,6 +20,7 @@ import { track } from "../../services/usage/usage";
 import type { UnlockKey } from "../../services/daisu/ShopService";
 import { itemWords } from "./shop/shopCopy";
 import type { BonusView, Expression, Line, Pop, Run, Stage } from "./Daisu.types";
+import { useIntroPending } from "./xmasLook";
 import { expressionFor } from "./daisuFace";
 import i18n from "../../i18n";
 import { play } from "../../services/sound/sound";
@@ -98,7 +99,10 @@ export const useDaisu = () => {
     if (enabled) preloadDaisuArt();
   }, [enabled]);
 
-  const [stage, setStage] = useState<Stage>(readStage);
+  const [openStage, setStage] = useState<Stage>(readStage);
+  // her card stays shut while the christmas intro is owed, so the hat is hers to show; it comes back as it was left
+  const surprise = useIntroPending();
+  const stage: Stage = surprise ? "bubble" : openStage;
   // the jar fills on the server's clock, which this one only follows
   const [now, setNow] = useState(() => serverNow());
   // where the fill stood at the last click: what is between there and now is in the jar
@@ -235,7 +239,10 @@ export const useDaisu = () => {
   }, [enabled, stage]);
 
   useEffect(() => {
-    storeStage(stage);
+    storeStage(openStage);
+  }, [openStage]);
+
+  useEffect(() => {
     if (stage === "bubble") greeted.current = false;
   }, [stage]);
 
