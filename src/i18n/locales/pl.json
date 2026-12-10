@@ -1442,6 +1442,18 @@
           "name": "Kamień Filozoficzny",
           "pitch": "Zamienia zakłady w XP. Co zawsze robił, tylko szybciej."
         },
+        "xmasBauble": {
+          "name": "Bombka",
+          "pitch": "Szklana. Uważaj, żeby nie poleciała w dół jak twój balans."
+        },
+        "xmasWreath": {
+          "name": "Wieniec",
+          "pitch": "Powieś go na drzwiach. Sąsiedzi pomyślą, że dobrze ci idzie."
+        },
+        "xmasStar": {
+          "name": "Gwiazda",
+          "pitch": "Czubek choinki. Bliżej szczytu rankingu nie będziesz."
+        },
         "spyglass": {
           "about": "Otwiera statystyki na żywo pod grami: zysk, wygrane, przegrane i łączną kwotę zakładów z tej sesji, z wykresem przebiegu.",
           "getIt": "Zdobądź Lunetę",
@@ -1461,14 +1473,68 @@
       "showAll": "Pokaż wszystkie przedmioty",
       "showLess": "Zwiń półkę",
       "soon": "Kup przedmiot, aby zobaczyć, jaki jest następny.",
+      "tipBuyAny": "{{price}} · kliknij, aby kupić",
       "tipBuy": "{{price}} · poziom {{n}} · kliknij, aby kupić",
       "tipLevel": "Wymaga poziomu {{n}} · masz poziom {{level}}",
       "tipShort": "{{price}} · potrzebujesz {{amount}} więcej",
       "title": "Sklep Daisu",
       "unlocked": "Odblokowano",
+      "xmas": {
+        "opened": "Wisi. Każdy zakład od teraz daje {{pct}}% więcej, długo po świętach.",
+        "what": "+{{pct}}% XP w każdej grze. W sprzedaży do końca roku."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Twoje przedmioty · {{n}}",
       "yours": "Posiadasz"
+    },
+    "xmasIntro": {
+      "jolly": "Wesoła Daisu",
+      "steps": {
+        "0": {
+          "line": "Cześć, panie Hazardzisto. Musimy pogadać.",
+          "reply": "Cześć, Daisu."
+        },
+        "1": {
+          "line": "Kręcisz się tu już od jakiegoś czasu i sporo razem obstawialiśmy, prawda?",
+          "reply": "Prawda."
+        },
+        "2": {
+          "line": "No więc chodzi o to, że... to się kończy. Było fajnie, póki trwało, i chociaż jesteś beznadziejny w hazardzie... dobrze się z tobą bawiłam.",
+          "reply": "Co masz na myśli?"
+        },
+        "3": {
+          "line": "T-to nie tak, że będę za tobą tęsknić, ty draniu! Mówię tylko, że mnie tu już nie będzie i tyle! Więc się pożegnaj i zejdź mi z oczu!",
+          "reply": "Dokąd idziesz?"
+        },
+        "4": {
+          "line": "Na wakacje. Wrócę w przyszłym roku.",
+          "reply": "Aha, czyli po prostu robisz sobie przerwę."
+        },
+        "5": {
+          "line": "No, wystraszyłam cię? O nie, prawie się popłakałeś! Ale z ciebie zabawny gość, panie Hazardzisto.",
+          "reply": "A co z bonusem?"
+        },
+        "6": {
+          "line": "No właśnie, o tym chciałam z tobą pogadać. Do końca miesiąca to nie ja będę dawać ci bonusy.",
+          "reply": "A kto?"
+        },
+        "7": {
+          "line": "Wesoła Daisu.",
+          "reply": "Wesoła Daisu?"
+        },
+        "8": {
+          "line": "Cześć, jestem Wesoła Daisu. Ten słoik, który trzymam, jest wyjątkowy! Rozumiesz, co to znaczy?",
+          "reply": "O czym ty mówisz, Daisu?"
+        },
+        "9": {
+          "line": "Jestem Wesoła Daisu!",
+          "reply": "Dobra, przepraszam, Wesoła Daisu."
+        },
+        "10": {
+          "line": "Ten słoik będzie coraz weselszy, im bliżej będą święta. Dostaniesz więcej bonusu niż zwykle, a w szczycie świąt dostaniesz ze słoika 100% więcej! Więc zaglądaj do niego zawsze! W sklepie są też przedmioty dostępne tylko przez ograniczony czas. Rozumiesz?",
+          "reply": "Tak!"
+        }
+      }
     },
     "ticket": {
       "yours": "Twój bonus",

@@ -1434,6 +1434,18 @@
           "name": "Philosopher's Stone",
           "pitch": "It turns bets into XP. Which is what it always did, but faster."
         },
+        "xmasBauble": {
+          "name": "Bauble",
+          "pitch": "It's glass. Try not to drop it like you drop your balance."
+        },
+        "xmasWreath": {
+          "name": "Wreath",
+          "pitch": "Hang it on your door. The neighbours will think you're doing fine."
+        },
+        "xmasStar": {
+          "name": "Star",
+          "pitch": "The top of the tree. The closest you'll get to the top of the leaderboard."
+        },
         "spyglass": {
           "about": "Opens live stats under the games: your profit, wins, losses and what you've wagered this session, with a graph of how it's going.",
           "getIt": "Get the Spyglass",
@@ -1453,14 +1465,68 @@
       "showAll": "Show every item",
       "showLess": "Fold the shelf",
       "soon": "Buy an item to find out what comes next.",
+      "tipBuyAny": "{{price}} · click to buy",
       "tipBuy": "{{price}} · level {{n}} · click to buy",
       "tipLevel": "Needs level {{n}} · you are level {{level}}",
       "tipShort": "{{price}} · you need {{amount}} more",
       "title": "Daisu's shop",
       "unlocked": "Unlocked",
+      "xmas": {
+        "opened": "Up it goes. Every bet from here earns {{pct}}% more, long after Christmas.",
+        "what": "+{{pct}}% XP on every game. Sold until the end of the year."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Your items · {{n}}",
       "yours": "Yours"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Hello, mister. We need to talk.",
+          "reply": "Hi Daisu."
+        },
+        "1": {
+          "line": "You've been around for some time now, and we've been doing a lot of gambling together, right?",
+          "reply": "Right."
+        },
+        "2": {
+          "line": "Well, the thing is... this is coming to an end. It was fun while it lasted, and even if you're so bad at gambling... I had fun with you.",
+          "reply": "What do you mean?"
+        },
+        "3": {
+          "line": "I-it's not like I'll miss you, you bastard! I'm just saying that I won't be around anymore and that's it! So say goodbye and get out of my sight!",
+          "reply": "Where are you going?"
+        },
+        "4": {
+          "line": "Vacation. I'll be back next year.",
+          "reply": "Oh, so you're just taking a break."
+        },
+        "5": {
+          "line": "Yeah, did I scare you? Oh no, you were almost crying! You're so fun, mister.",
+          "reply": "What about the bonus?"
+        },
+        "6": {
+          "line": "Yeah, that's what I wanted to talk to you about. For the rest of this month, I won't be the one giving you the bonuses.",
+          "reply": "And who will?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Hello, I'm Jolly Daisu. This jar that I'm holding is special! Do you understand what this means?",
+          "reply": "What are you talking about, Daisu?"
+        },
+        "9": {
+          "line": "It's Jolly Daisu!",
+          "reply": "Ok, sorry, Jolly Daisu."
+        },
+        "10": {
+          "line": "This jar will get jollier and jollier the closer Christmas gets. You will get more bonus than normal, and at the peak of Christmas you'll receive 100% more from the jar! So make sure to always check it! The store also has time-limited items. Do you understand?",
+          "reply": "Yes!"
+        }
+      }
     },
     "ticket": {
       "yours": "Your bonus",

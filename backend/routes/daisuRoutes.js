@@ -12,6 +12,7 @@ const roadmap = require("../utils/roadmap");
 const daily = require("../utils/dailyMissions");
 const shop = require("../utils/shop");
 const { GOLDEN_TICKET_SHARE } = require("../utils/shopCatalog");
+const xmas = require("../utils/xmas");
 
 const gate = [authMiddleware.isAuthenticated, beta.requireFlag("daisu")];
 
@@ -22,10 +23,11 @@ const shareOf = (user) => (shop.holds(user, "goldenTicket") ? GOLDEN_TICKET_SHAR
 const statusOf = (user, now = new Date(), { ask = true } = {}) => {
   const fill = pot.fillAt(user.nextBonus, now);
   const index = user.potPickIndex || 0;
+  const full = xmas.potSize(user.bonusAmount, now);
   return {
     fill,
-    full: user.bonusAmount,
-    amount: pot.payout(user.bonusAmount, fill),
+    full,
+    amount: pot.payout(full, fill),
     fullAt: new Date(user.nextBonus).toISOString(),
     cycleMs: pot.CYCLE_MS,
     clickRate: pot.CLICK_RATE,
@@ -33,13 +35,14 @@ const statusOf = (user, now = new Date(), { ask = true } = {}) => {
     creditShare: shareOf(user),
     pick: pot.pickAt(index),
     nextPick: pot.pickAt(index + 1),
-    pickProgress: user.bonusAmount > 0 ? Math.min(1, (user.potCycleClaimed || 0) / user.bonusAmount) : 0,
+    pickProgress: full > 0 ? Math.min(1, (user.potCycleClaimed || 0) / full) : 0,
     creditTtlMs: pot.CREDIT_TTL_MS,
     bonuses: pot.bonusesOf(user, now),
     // the jar ticks on the player's device between reads, and a device clock can be far off this one
     serverTime: now.toISOString(),
     // the next take would be met with her question, so the card can ask before a click is spent on it
     stillThere: ask && stillThere.due(user, activity.lastAt(user._id), now.getTime()),
+    event: xmas.eventOf(now),
   };
 };
 
@@ -74,6 +77,19 @@ router.post("/tour", ...gate, async (req, res) => {
   }
 });
 
+// her event talk was closed or read to the end: it is never shown to this account again
+router.post("/intro", ...gate, async (req, res) => {
+  const key = req.body && req.body.key;
+  if (key !== xmas.INTRO) return res.status(400).json({ message: "Unknown intro" });
+  try {
+    await User.updateOne({ _id: req.user._id }, { $addToSet: { seenIntros: key } });
+    res.json({ seen: key });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 router.post("/claim", ...gate, potClaimLimiter, async (req, res) => {
   try {
     const now = new Date();
@@ -82,22 +98,27 @@ router.post("/claim", ...gate, potClaimLimiter, async (req, res) => {
       return res.status(409).json({ message: "Still there?", reason: "stillThere", status: statusOf(req.user, now) });
     }
     const fill = pot.fillAt(req.user.nextBonus, now);
-    const amount = pot.payout(req.user.bonusAmount, fill);
+    // an event pays by its rate at the moment of the take, however much of the pot filled before it moved
+    const event = xmas.eventOf(now);
+    const full = xmas.potSize(req.user.bonusAmount, now);
+    const amount = pot.payout(full, fill);
     if (amount < pot.MIN_CLAIM) {
       return res.status(400).json({
         message: "The pot is empty",
         reason: "empty",
         fill,
-        readyAt: pot.readyAt(req.user.nextBonus, req.user.bonusAmount).toISOString(),
+        readyAt: pot.readyAt(req.user.nextBonus, full).toISOString(),
       });
     }
 
     const credit = pot.creditOf(amount, shareOf(req.user));
     const pick = pot.pickAt(req.user.potPickIndex);
-    const advanced = pot.advancePick(req.user.potPickIndex, req.user.potCycleClaimed, amount, req.user.bonusAmount);
+    const advanced = pot.advancePick(req.user.potPickIndex, req.user.potCycleClaimed, amount, full);
     const nextBonus = new Date(now.getTime() + pot.CYCLE_MS);
     // bonuses nobody played in time go back to the mint with this take
     const expired = pot.expiredCredits(req.user, now);
+    const bonusMeta = { fill: Number(fill.toFixed(3)) };
+    if (event) bonusMeta.event = { key: event.key, rate: event.rate };
 
     // the stored nextBonus is the version the take was priced against: a second request
     // that lands after the first sees a different one and pays nothing
@@ -126,7 +147,7 @@ router.post("/claim", ...gate, potClaimLimiter, async (req, res) => {
       const u = await User.findOneAndUpdate(filter, { $inc: inc, $set: set }, { new: true, projection: WITHOUT_INVENTORY, session });
       if (!u) return null;
       await recordTransaction(
-        { userId: req.user._id, type: TX.BONUS, direction: "credit", amount, balanceAfter: u.walletBalance, meta: { fill: Number(fill.toFixed(3)) } },
+        { userId: req.user._id, type: TX.BONUS, direction: "credit", amount, balanceAfter: u.walletBalance, meta: bonusMeta },
         session
       );
       if (credit > 0) {

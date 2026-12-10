@@ -1434,6 +1434,18 @@
           "name": "Hòn đá Phù thủy",
           "pitch": "Nó biến cược thành XP. Vốn dĩ vẫn thế, nhưng nhanh hơn."
         },
+        "xmasBauble": {
+          "name": "Quả châu Giáng sinh",
+          "pitch": "Làm bằng thủy tinh. Đừng làm rơi nó như làm rơi số dư của ngài."
+        },
+        "xmasWreath": {
+          "name": "Vòng hoa Giáng sinh",
+          "pitch": "Treo nó lên cửa. Hàng xóm sẽ nghĩ ngài đang sống tốt."
+        },
+        "xmasStar": {
+          "name": "Ngôi sao",
+          "pitch": "Đỉnh cây thông. Gần nhất mà ngài từng đến được với đỉnh bảng xếp hạng."
+        },
         "spyglass": {
           "about": "Mở thống kê trực tiếp dưới các trò chơi: lợi nhuận, số trận thắng, thua và tổng tiền bạn đã cược trong phiên này, kèm biểu đồ diễn biến.",
           "getIt": "Lấy Ống nhòm",
@@ -1453,14 +1465,68 @@
       "showAll": "Hiện mọi vật phẩm",
       "showLess": "Gập kệ lại",
       "soon": "Mua một món để biết món tiếp theo là gì.",
+      "tipBuyAny": "{{price}} · bấm để mua",
       "tipBuy": "{{price}} · cấp {{n}} · bấm để mua",
       "tipLevel": "Cần cấp {{n}} · bạn đang cấp {{level}}",
       "tipShort": "{{price}} · còn thiếu {{amount}}",
       "title": "Cửa hàng của Daisu",
       "unlocked": "Đã mở khóa",
+      "xmas": {
+        "opened": "Treo lên rồi. Từ giờ mỗi lần cược nhận thêm {{pct}}%, kể cả sau Giáng sinh.",
+        "what": "+{{pct}}% XP mỗi trò chơi. Chỉ bán đến hết năm."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Đồ của bạn · {{n}}",
       "yours": "Của bạn"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Chào Ngài Con Bạc. Chúng ta cần nói chuyện.",
+          "reply": "Chào Daisu."
+        },
+        "1": {
+          "line": "Ngài ở đây cũng được một thời gian rồi, và chúng ta đã cá cược với nhau rất nhiều, đúng không?",
+          "reply": "Đúng vậy."
+        },
+        "2": {
+          "line": "Chuyện là thế này... mọi thứ sắp kết thúc rồi. Vui khi nó còn kéo dài, và dù ngài cá cược tệ đến thế... tôi vẫn vui khi ở bên ngài.",
+          "reply": "Ý cô là sao?"
+        },
+        "3": {
+          "line": "K-không phải là tôi sẽ nhớ ngài đâu, đồ đáng ghét! Tôi chỉ nói là tôi sẽ không ở đây nữa, thế thôi! Nên chào tạm biệt rồi biến khỏi mắt tôi đi!",
+          "reply": "Cô đi đâu vậy?"
+        },
+        "4": {
+          "line": "Đi nghỉ. Năm sau tôi sẽ quay lại.",
+          "reply": "À, vậy là cô chỉ nghỉ ngơi thôi."
+        },
+        "5": {
+          "line": "Ừ, tôi làm ngài sợ à? Ôi không, ngài suýt khóc kìa! Ngài vui thật đấy, Ngài Con Bạc.",
+          "reply": "Thế còn thưởng thì sao?"
+        },
+        "6": {
+          "line": "Ừ, đó là chuyện tôi muốn nói. Trong thời gian còn lại của tháng này, người phát thưởng cho ngài sẽ không phải là tôi.",
+          "reply": "Vậy ai sẽ phát?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Xin chào, tôi là Jolly Daisu. Cái hũ tôi đang cầm rất đặc biệt! Ngài có hiểu điều đó nghĩa là gì không?",
+          "reply": "Cô đang nói gì vậy, Daisu?"
+        },
+        "9": {
+          "line": "Là Jolly Daisu!",
+          "reply": "Được rồi, xin lỗi, Jolly Daisu."
+        },
+        "10": {
+          "line": "Cái hũ này sẽ càng lúc càng vui khi Giáng sinh đến gần. Ngài sẽ nhận được nhiều thưởng hơn bình thường, và vào đỉnh điểm Giáng sinh ngài sẽ nhận thêm 100% từ cái hũ! Nên nhớ luôn kiểm tra nhé! Cửa hàng cũng có vật phẩm giới hạn thời gian. Ngài hiểu chưa?",
+          "reply": "Hiểu rồi!"
+        }
+      }
     },
     "ticket": {
       "yours": "Thưởng của bạn",

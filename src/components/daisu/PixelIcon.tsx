@@ -3,7 +3,8 @@ export type PixelIconName =
   | "lens" | "chest" | "medal" | "swords" | "crown" | "book" | "scroll" | "chat" | "crystal" | "letter" | "clover" | "seal" | "mystery"
   | "goldticket" | "umbrella" | "stopwatch" | "hourglass" | "calendar" | "trophy" | "drop" | "people"
   | "pencil" | "notebook" | "lamp" | "mug" | "abacus" | "cat" | "desk" | "metronome" | "globe" | "telescope"
-  | "goldcat" | "card" | "compass" | "skull" | "diary" | "starchart" | "goldabacus" | "observatory" | "stone";
+  | "goldcat" | "card" | "compass" | "skull" | "diary" | "starchart" | "goldabacus" | "observatory" | "stone"
+  | "bauble" | "wreath" | "xmasstar";
 
 // bump when a drawing changes: the files are cached for a long time under the same name
 const ICON_VERSION = 2;

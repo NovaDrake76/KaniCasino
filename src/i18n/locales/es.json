@@ -1434,6 +1434,18 @@
           "name": "Piedra Filosofal",
           "pitch": "Convierte apuestas en XP. Lo que siempre hizo, pero más rápido."
         },
+        "xmasBauble": {
+          "name": "Bola de Navidad",
+          "pitch": "Es de cristal. No la dejes caer como dejas caer tu saldo."
+        },
+        "xmasWreath": {
+          "name": "Corona de Navidad",
+          "pitch": "Cuélgala en tu puerta. Los vecinos pensarán que te va bien."
+        },
+        "xmasStar": {
+          "name": "Estrella",
+          "pitch": "La punta del árbol. Lo más cerca que estarás de la cima de la clasificación."
+        },
         "spyglass": {
           "about": "Abre las estadísticas en vivo debajo de los juegos: tu beneficio, victorias, derrotas y lo que llevas apostado en la sesión, con un gráfico de cómo va.",
           "getIt": "Consigue el Catalejo",
@@ -1453,14 +1465,68 @@
       "showAll": "Mostrar todos los objetos",
       "showLess": "Plegar el estante",
       "soon": "Compra un objeto para descubrir qué viene después.",
+      "tipBuyAny": "{{price}} · clic para comprar",
       "tipBuy": "{{price}} · nivel {{n}} · clic para comprar",
       "tipLevel": "Necesita nivel {{n}} · eres nivel {{level}}",
       "tipShort": "{{price}} · te faltan {{amount}}",
       "title": "Tienda de Daisu",
       "unlocked": "Desbloqueado",
+      "xmas": {
+        "opened": "Colgada. Cada apuesta desde ahora da un {{pct}}% más, mucho después de Navidad.",
+        "what": "+{{pct}}% de XP en cada juego. A la venta hasta fin de año."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Tus objetos · {{n}}",
       "yours": "Tuyo"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Hola, Sr. Apostador. Tenemos que hablar.",
+          "reply": "Hola, Daisu."
+        },
+        "1": {
+          "line": "Ya llevas un tiempo por aquí, y hemos apostado mucho juntos, ¿verdad?",
+          "reply": "Verdad."
+        },
+        "2": {
+          "line": "Bueno, el caso es que... esto se acaba. Fue divertido mientras duró, y aunque seas tan malo apostando... me divertí contigo.",
+          "reply": "¿Qué quieres decir?"
+        },
+        "3": {
+          "line": "¡N-no es que te vaya a echar de menos, desgraciado! ¡Solo digo que ya no voy a estar y punto! ¡Así que despídete y desaparece de mi vista!",
+          "reply": "¿A dónde vas?"
+        },
+        "4": {
+          "line": "De vacaciones. Vuelvo el año que viene.",
+          "reply": "Ah, entonces solo te tomas un descanso."
+        },
+        "5": {
+          "line": "Sí, ¿te asusté? ¡Ay, no, casi estabas llorando! Eres muy divertido, Sr. Apostador.",
+          "reply": "¿Y el bono?"
+        },
+        "6": {
+          "line": "Sí, de eso te quería hablar. Durante el resto del mes, no seré yo quien te dé los bonos.",
+          "reply": "¿Y quién será?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "¿Jolly Daisu?"
+        },
+        "8": {
+          "line": "Hola, soy Jolly Daisu. ¡Este bote que tengo es especial! ¿Entiendes lo que significa?",
+          "reply": "¿De qué hablas, Daisu?"
+        },
+        "9": {
+          "line": "¡Es Jolly Daisu!",
+          "reply": "Vale, perdón, Jolly Daisu."
+        },
+        "10": {
+          "line": "Este bote se pondrá cada vez más alegre a medida que se acerque la Navidad. Recibirás más bono de lo normal, ¡y en plena Navidad recibirás un 100% más del bote! ¡Así que no dejes de revisarlo! La tienda también tiene objetos por tiempo limitado. ¿Entiendes?",
+          "reply": "¡Sí!"
+        }
+      }
     },
     "ticket": {
       "yours": "Tu bono",

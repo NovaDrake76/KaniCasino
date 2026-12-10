@@ -32,6 +32,7 @@ const { resolvePassword } = require("../utils/password");
 const nameFilter = require("../utils/nameFilter");
 const signup = require("../utils/signup");
 const beta = require("../utils/beta");
+const xmas = require("../utils/xmas");
 const { tourOf } = require("../utils/onboarding");
 const shop = require("../utils/shop");
 const { mintSlug, looksLikeId } = require("../utils/slugs");
@@ -405,6 +406,8 @@ router.get("/me", authMiddleware.isAuthenticated, async (req, res) => {
       nameChangeAllowedAt: signup.renameAllowedAt(req.user.usernameChangedAt),
       features: beta.featuresOf(req.user),
       onboarding: tourOf(req.user),
+      // her talk about the running event, named only while it is due for this account
+      intro: beta.has(req.user, "daisu") && xmas.introDue(req.user) ? xmas.INTRO : null,
       unlocks: beta.has(req.user, "daisu") ? await shop.unlocksOf(req.user) : undefined,
       xpBoost: req.user.xpBoost || {},
       badges: badges.heldBadges(req.user),
@@ -906,7 +909,9 @@ router.post('/claimBonus', authMiddleware.isAuthenticated, async (req, res) => {
   }
   try {
     const currentTime = new Date();
-    const currentBonus = req.user.bonusAmount;
+    // the christmas event pays the old button the same way it pays her pot
+    const event = xmas.eventOf(currentTime);
+    const currentBonus = xmas.potSize(req.user.bonusAmount, currentTime);
     const nextBonus = new Date(currentTime.getTime() + 8 * 60000); // 8 min later
     const nextBonusAmount = Math.floor(200 * (1 + 0.1 * req.user.level));
 
@@ -923,7 +928,7 @@ router.post('/claimBonus', authMiddleware.isAuthenticated, async (req, res) => {
       );
       if (!u) return null;
       await recordTransaction(
-        { userId: req.user._id, type: TX.BONUS, direction: "credit", amount: currentBonus, balanceAfter: u.walletBalance, meta: {} },
+        { userId: req.user._id, type: TX.BONUS, direction: "credit", amount: currentBonus, balanceAfter: u.walletBalance, meta: event ? { event: { key: event.key, rate: event.rate } } : {} },
         session
       );
       return u;

@@ -1434,6 +1434,18 @@
           "name": "Batu Bertuah",
           "pitch": "Mengubah taruhan jadi XP. Yang memang selalu dilakukannya, tapi lebih cepat."
         },
+        "xmasBauble": {
+          "name": "Bola Natal",
+          "pitch": "Dari kaca. Jangan dijatuhkan seperti saldomu."
+        },
+        "xmasWreath": {
+          "name": "Karangan Natal",
+          "pitch": "Gantung di pintumu. Tetangga akan mengira hidupmu baik-baik saja."
+        },
+        "xmasStar": {
+          "name": "Bintang",
+          "pitch": "Puncak pohon. Paling dekat yang bisa kamu capai ke puncak papan peringkat."
+        },
         "spyglass": {
           "about": "Membuka statistik langsung di bawah game: untung, menang, kalah, dan total taruhanmu di sesi ini, lengkap dengan grafik perkembangannya.",
           "getIt": "Dapatkan Teropong",
@@ -1453,14 +1465,68 @@
       "showAll": "Tampilkan semua item",
       "showLess": "Lipat rak",
       "soon": "Beli satu item untuk tahu apa berikutnya.",
+      "tipBuyAny": "{{price}} · klik untuk beli",
       "tipBuy": "{{price}} · level {{n}} · klik untuk beli",
       "tipLevel": "Butuh level {{n}} · kamu level {{level}}",
       "tipShort": "{{price}} · kurang {{amount}}",
       "title": "Toko Daisu",
       "unlocked": "Terbuka",
+      "xmas": {
+        "opened": "Sudah tergantung. Setiap taruhan mulai sekarang menghasilkan {{pct}}% lebih banyak, bahkan lama setelah Natal.",
+        "what": "+{{pct}}% XP di setiap game. Dijual sampai akhir tahun."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "Itemmu · {{n}}",
       "yours": "Milikmu"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Halo, Tuan Penjudi. Kita perlu bicara.",
+          "reply": "Hai Daisu."
+        },
+        "1": {
+          "line": "Kamu sudah cukup lama di sini, dan kita sudah banyak berjudi bersama, kan?",
+          "reply": "Benar."
+        },
+        "2": {
+          "line": "Jadi begini... semua ini akan berakhir. Seru selama masih berlangsung, dan walaupun kamu payah banget soal judi... aku senang bersamamu.",
+          "reply": "Maksudnya apa?"
+        },
+        "3": {
+          "line": "B-bukan berarti aku bakal kangen kamu, dasar brengsek! Aku cuma bilang aku tidak akan ada lagi, itu saja! Jadi ucapkan selamat tinggal dan pergi dari hadapanku!",
+          "reply": "Kamu mau ke mana?"
+        },
+        "4": {
+          "line": "Liburan. Tahun depan aku kembali.",
+          "reply": "Oh, jadi kamu cuma istirahat."
+        },
+        "5": {
+          "line": "Iya, kaget ya? Aduh, kamu hampir nangis! Kamu lucu banget, Tuan Penjudi.",
+          "reply": "Terus bonusnya gimana?"
+        },
+        "6": {
+          "line": "Iya, itu yang mau kubicarakan. Sampai akhir bulan ini, bukan aku yang akan memberimu bonus.",
+          "reply": "Terus siapa?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Halo, aku Jolly Daisu. Toples yang kupegang ini spesial! Kamu paham artinya?",
+          "reply": "Kamu ngomong apa sih, Daisu?"
+        },
+        "9": {
+          "line": "Namaku Jolly Daisu!",
+          "reply": "Oke, maaf, Jolly Daisu."
+        },
+        "10": {
+          "line": "Toples ini akan makin meriah semakin dekat Natal. Kamu akan dapat bonus lebih banyak dari biasanya, dan di puncak Natal kamu akan dapat 100% lebih banyak dari toples! Jadi jangan lupa selalu cek! Toko juga punya item waktu terbatas. Paham?",
+          "reply": "Iya!"
+        }
+      }
     },
     "ticket": {
       "yours": "Bonusmu",

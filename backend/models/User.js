@@ -193,6 +193,8 @@ const UserSchema = new mongoose.Schema({
     startedAt: Date,
     endedAt: Date,
   },
+  // the one-off talks she gives for an event, by key (utils/xmas.js INTRO), once per account
+  seenIntros: [String],
   // daisu's shop: the features an account in her beta has opened, each bought or kept from its history
   unlocks: [{ _id: false, key: String, via: String, at: Date }],
   // the xp multipliers the unlocks add up to: `all` for every bet, a game key for its charm. rewritten on purchase

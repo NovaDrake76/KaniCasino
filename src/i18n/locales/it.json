@@ -1434,6 +1434,18 @@
           "name": "Pietra Filosofale",
           "pitch": "Trasforma le puntate in XP. Quello che ha sempre fatto, ma più in fretta."
         },
+        "xmasBauble": {
+          "name": "Pallina di Natale",
+          "pitch": "È di vetro. Non farla cadere come fai col tuo saldo."
+        },
+        "xmasWreath": {
+          "name": "Ghirlanda",
+          "pitch": "Appendila alla porta. I vicini penseranno che te la passi bene."
+        },
+        "xmasStar": {
+          "name": "Stella",
+          "pitch": "La punta dell'albero. Il punto più vicino alla vetta della classifica che vedrai mai."
+        },
         "spyglass": {
           "about": "Apre le statistiche live sotto i giochi: il tuo profitto, le vittorie, le sconfitte e quanto hai puntato in questa sessione, con un grafico dell'andamento.",
           "getIt": "Prendi il Cannocchiale",
@@ -1453,14 +1465,68 @@
       "showAll": "Mostra tutti gli oggetti",
       "showLess": "Ripiega lo scaffale",
       "soon": "Compra un oggetto per scoprire cosa viene dopo.",
+      "tipBuyAny": "{{price}} · clicca per comprare",
       "tipBuy": "{{price}} · livello {{n}} · clicca per comprare",
       "tipLevel": "Serve il livello {{n}} · sei al livello {{level}}",
       "tipShort": "{{price}} · ti mancano {{amount}}",
       "title": "Negozio di Daisu",
       "unlocked": "Sbloccato",
+      "xmas": {
+        "opened": "Appesa. Ogni puntata da qui in poi rende il {{pct}}% in più, anche dopo Natale.",
+        "what": "+{{pct}}% XP su ogni gioco. In vendita fino a fine anno."
+      },
       "xpBonus": "+{{pct}}% XP",
       "yourItems": "I tuoi oggetti · {{n}}",
       "yours": "Tuo"
+    },
+    "xmasIntro": {
+      "jolly": "Jolly Daisu",
+      "steps": {
+        "0": {
+          "line": "Ciao, Signor Giocatore. Dobbiamo parlare.",
+          "reply": "Ciao Daisu."
+        },
+        "1": {
+          "line": "Sei qui da un po' ormai, e abbiamo scommesso parecchio insieme, giusto?",
+          "reply": "Giusto."
+        },
+        "2": {
+          "line": "Beh, il fatto è che... sta per finire. È stato divertente finché è durato, e anche se sei così scarso a scommettere... mi sono divertita con te.",
+          "reply": "Che vuoi dire?"
+        },
+        "3": {
+          "line": "N-non è che mi mancherai, brutto idiota! Sto solo dicendo che non ci sarò più, e basta! Quindi saluta e sparisci dalla mia vista!",
+          "reply": "Dove vai?"
+        },
+        "4": {
+          "line": "In vacanza. Torno l'anno prossimo.",
+          "reply": "Ah, quindi ti prendi solo una pausa."
+        },
+        "5": {
+          "line": "Sì, ti ho spaventato? Oh no, stavi quasi piangendo! Sei proprio divertente, Signor Giocatore.",
+          "reply": "E il bonus?"
+        },
+        "6": {
+          "line": "Sì, è proprio di questo che volevo parlarti. Per il resto del mese, non sarò io a darti i bonus.",
+          "reply": "E chi allora?"
+        },
+        "7": {
+          "line": "Jolly Daisu.",
+          "reply": "Jolly Daisu?"
+        },
+        "8": {
+          "line": "Ciao, sono Jolly Daisu. Questo vaso che tengo è speciale! Capisci cosa significa?",
+          "reply": "Di che parli, Daisu?"
+        },
+        "9": {
+          "line": "È Jolly Daisu!",
+          "reply": "Ok, scusa, Jolly Daisu."
+        },
+        "10": {
+          "line": "Questo vaso diventerà sempre più festoso man mano che si avvicina il Natale. Riceverai più bonus del solito, e nel pieno del Natale riceverai il 100% in più dal vaso! Quindi controllalo sempre! Il negozio ha anche oggetti a tempo limitato. Capito?",
+          "reply": "Sì!"
+        }
+      }
     },
     "ticket": {
       "yours": "Il tuo bonus",

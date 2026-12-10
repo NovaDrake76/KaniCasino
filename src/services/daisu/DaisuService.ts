@@ -28,6 +28,8 @@ export interface PotStatus {
   serverTime?: string;
   // the next take would be met with her "still there?"
   stillThere?: boolean;
+  // a running event that makes the pot pay more, and by how much (0.25 is a quarter more)
+  event?: { key: "xmas"; rate: number; endsAt: string } | null;
 }
 
 export interface PotClaim {
@@ -53,6 +55,11 @@ export type TourStep = "pot" | "case" | "open" | "drop" | "game" | "bet" | "rang
 // a replay is the footer asking for the tour again, which the server takes from a finished or skipped one
 export async function saveTour(status: TourStatus, step?: TourStep, replay?: boolean): Promise<void> {
   await api.post("/daisu/tour", { status, step, replay });
+}
+
+// her event talk was closed or read to the end; the server never offers it to this account again
+export async function markIntroSeen(key: string): Promise<void> {
+  await api.post("/daisu/intro", { key });
 }
 
 export async function claimPot(): Promise<PotClaim> {
