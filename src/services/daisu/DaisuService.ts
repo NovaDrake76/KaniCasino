@@ -29,7 +29,7 @@ export interface PotStatus {
   // the next take would be met with her "still there?"
   stillThere?: boolean;
   // a running event that makes the pot pay more, and by how much (0.25 is a quarter more)
-  event?: { key: "xmas"; rate: number; endsAt: string } | null;
+  event?: { key: "xmas"; rate: number; endsAt: string; tiers?: { rate: number; from: string }[] } | null;
 }
 
 export interface PotClaim {

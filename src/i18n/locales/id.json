@@ -1479,6 +1479,8 @@
       "yourItems": "Itemmu · {{n}}",
       "yours": "Milikmu"
     },
+    "jolliness": "Tingkat keceriaan",
+    "jollinessTip": "Toples memberi {{percent}}% saldo lebih banyak!",
     "xmasIntro": {
       "jolly": "Jolly Daisu",
       "steps": {

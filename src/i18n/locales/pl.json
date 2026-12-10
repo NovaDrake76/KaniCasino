@@ -1487,6 +1487,8 @@
       "yourItems": "Twoje przedmioty · {{n}}",
       "yours": "Posiadasz"
     },
+    "jolliness": "Poziom wesołości",
+    "jollinessTip": "Słoik daje {{percent}}% więcej salda!",
     "xmasIntro": {
       "jolly": "Wesoła Daisu",
       "steps": {
