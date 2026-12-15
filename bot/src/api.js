@@ -82,6 +82,12 @@ module.exports = {
     post("/discord/open", { discordId, interactionId, caseId, quantity }),
   // the server sets the amount, the cap and the clock; the bot only asks for today's drop
   dropCoupon: () => post("/discord/coupons"),
+  // the daily raffle: the bot posts it and reads the tags, the site keeps the entries, picks and pays
+  raffle: () => get("/discord/raffle"),
+  raffleOpen: () => post("/discord/raffle/open"),
+  raffleEnter: (raffleId, discordId) => post("/discord/raffle/enter", { raffleId, discordId }),
+  raffleDraw: (raffleId, tagged) => post("/discord/raffle/draw", { raffleId, tagged }),
+  rafflePosted: (raffleId, messageId) => post("/discord/raffle/posted", { raffleId, messageId }),
   // the public lottery page, read only: the last settled draw and the next one
   lottery: () => get("/lottery"),
 };

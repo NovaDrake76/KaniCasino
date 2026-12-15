@@ -62,6 +62,7 @@ const TX = {
   AD_REWARD: "ad_reward", // KP paid for a completed rewarded ad view
   ARCADE_REWARD: "arcade_reward", // a solved daily arcade puzzle
   COUPON: "coupon", // a redeemed coupon code, once per account
+  RAFFLE: "raffle", // the daily raffle on discord, one winner a day
   LEADERBOARD_PRIZE: "leaderboard_prize", // a daily leaderboard placing, paid out of the house edge
   RAIN_PAYOUT: "rain_payout", // a share of the rain pool, paid out of the house edge like the board
   OPENING: "opening_balance", // the pre-ledger balance, booked once against genesis

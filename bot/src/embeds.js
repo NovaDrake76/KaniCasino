@@ -1,5 +1,6 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, escapeMarkdown } = require("discord.js");
 const { couponLine } = require("./couponLines");
+const { winnerLine } = require("./raffleLines");
 
 const SITE = (process.env.SITE_URL || "https://kanicasino.com").replace(/\/$/, "");
 // the domain, derived rather than typed, so a staging SITE_URL never signs itself as
@@ -198,4 +199,38 @@ function couponMessage(coupon, { random = Math.random, role = process.env.COUPON
   return { content: role ? `<@&${role}> ${line}` : line, allowedMentions: { roles: role ? [role] : [] }, embeds: [embed], components: [row] };
 }
 
-module.exports = { showcaseEmbed, topFanEmbed, leaderboardEmbed, linkEmbed, noticeEmbed, couponMessage, couponUrl, lotteryMessage, LOTTERY_URL, SITE, HOST };
+const RAFFLE_TAG = "KANI";
+
+// the open raffle. closed is the same post once it is drawn, with the button off
+function raffleMessage(raffle, { closed = false } = {}) {
+  const at = Math.floor(new Date(raffle.closesAt).getTime() / 1000);
+  const embed = new EmbedBuilder()
+    .setColor(GOLD)
+    .setTitle(`Daily raffle: ${num(raffle.amount)} K₽`)
+    .setDescription(
+      closed ? "This one is over." : `Wear the **${RAFFLE_TAG}** server tag and press the button.\nOnly one winner! Drawn <t:${at}:R>.`
+    )
+    .setFooter({ text: HOST });
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`raffle:${raffle.id}`).setLabel(closed ? "Closed" : "Enter the raffle").setStyle(ButtonStyle.Primary).setDisabled(closed)
+  );
+  const message = { allowedMentions: { parse: [] }, embeds: [embed], components: [row] };
+  return closed ? message : { ...message, content: "The raffle is open!" };
+}
+
+// the only person this pings is the winner
+function raffleResultMessage(raffle, { random = Math.random } = {}) {
+  const { winner } = raffle;
+  const embed = new EmbedBuilder()
+    .setColor(GOLD)
+    .setTitle(`Raffle winner: ${num(raffle.amount)} K₽`)
+    .setDescription(`<@${winner.discordId}> takes it! The K₽ is already in their KaniCasino account, **${escapeMarkdown(winner.username)}**.`)
+    .setFooter({ text: HOST });
+  return {
+    content: `<@${winner.discordId}> ${winnerLine(random)}`,
+    allowedMentions: { users: [winner.discordId] },
+    embeds: [embed],
+  };
+}
+
+module.exports = { raffleMessage, raffleResultMessage, RAFFLE_TAG, showcaseEmbed, topFanEmbed, leaderboardEmbed, linkEmbed, noticeEmbed, couponMessage, couponUrl, lotteryMessage, LOTTERY_URL, SITE, HOST };
