@@ -9,6 +9,7 @@ const { begLine } = require("./couponLines");
 const membership = require("./membership");
 const coupons = require("./coupons");
 const lottery = require("./lottery");
+const raffle = require("./raffle");
 
 const REQUIRED = ["DISCORD_BOT_TOKEN", "DISCORD_BOT_SECRET", "API_KEY"];
 const missing = REQUIRED.filter((key) => !process.env[key]);
@@ -115,6 +116,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
   try {
     if (interaction.isAutocomplete()) return await suggest(interaction);
     if (isMenu(interaction.customId)) return await navigated(interaction);
+    if (raffle.isRaffle(interaction.customId)) return await raffle.pressed(interaction);
     if (interaction.isButton()) return await pressed(interaction);
   } catch (err) {
     console.error("bot interaction:", err.message);
@@ -172,6 +174,7 @@ client.once(Events.ClientReady, async (ready) => {
   console.log(`bot: online as ${ready.user.tag} in ${ready.guilds.cache.size} servers`);
   coupons.start(ready);
   lottery.start(ready);
+  raffle.start(ready);
   await membership.syncAll(ready);
 });
 

@@ -1,6 +1,7 @@
 const express = require("express");
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 const User = require("../models/User");
@@ -18,6 +19,7 @@ const { pickFromRanges, TOTAL } = require("../utils/provablyFair");
 const { buildRangeTable } = require("../utils/caseRanges");
 const { sellValue } = require("../utils/itemValue");
 const coupons = require("../utils/coupons");
+const raffle = require("../utils/raffle");
 
 // how long a link code stays redeemable. long enough to switch to a browser and log in,
 // short enough that a code read off someone else's screen is worthless by the time it lands.
@@ -628,6 +630,31 @@ router.post("/coupons", botOnly, async (req, res) => {
     res.status(500).json({ message: "Could not drop a coupon" });
   }
 });
+
+// the daily raffle. the bot posts it and reads who wears the server tag; the site holds the entries, picks the winner and pays
+const raffleRoute = (run) => async (req, res) => {
+  try {
+    const r = await run(req.body || {});
+    res.status(r.code).json(r.body);
+  } catch (err) {
+    console.error("discord raffle:", err.message);
+    res.status(500).json({ message: "Could not run the raffle" });
+  }
+};
+const isSnowflake = (id) => /^\d{5,25}$/.test(String(id || ""));
+const badRaffle = { code: 400, body: { message: "Missing raffleId, discordId or tagged" } };
+
+router.get("/raffle", botOnly, raffleRoute(() => raffle.state()));
+router.post("/raffle/open", botOnly, raffleRoute(() => raffle.open()));
+router.post("/raffle/enter", botOnly, raffleRoute(({ raffleId, discordId }) =>
+  mongoose.isValidObjectId(raffleId) && isSnowflake(discordId) ? raffle.enter(String(raffleId), String(discordId)) : badRaffle
+));
+router.post("/raffle/draw", botOnly, raffleRoute(({ raffleId, tagged }) =>
+  mongoose.isValidObjectId(raffleId) && Array.isArray(tagged) ? raffle.draw(String(raffleId), tagged.map(String)) : badRaffle
+));
+router.post("/raffle/posted", botOnly, raffleRoute(({ raffleId, messageId }) =>
+  mongoose.isValidObjectId(raffleId) && (!messageId || isSnowflake(messageId)) ? raffle.posted(String(raffleId), messageId && String(messageId)) : badRaffle
+));
 
 // the real thing, for a linked account, through the same path the site uses
 router.post("/open", botOnly, async (req, res) => {
