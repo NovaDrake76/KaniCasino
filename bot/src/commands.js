@@ -291,12 +291,43 @@ const commands = [
     },
   },
   {
+    data: new SlashCommandBuilder()
+      .setName("pings")
+      .setDescription("Get pinged for coupon drops and raffles, or stop")
+      .addStringOption((option) =>
+        option
+          .setName("list")
+          .setDescription("In to be pinged, out to stop")
+          .setRequired(true)
+          .addChoices({ name: "List me in", value: "in" }, { name: "List me out", value: "out" })
+      ),
+    async run(interaction) {
+      const wantsIn = interaction.options.getString("list") === "in";
+      await interaction.reply({ flags: MessageFlags.Ephemeral, embeds: [noticeEmbed(await setPings(interaction.member, wantsIn))] });
+    },
+  },
+  {
     data: new SlashCommandBuilder().setName("help").setDescription("What this bot is"),
     async run(interaction) {
       await interaction.reply({ flags: MessageFlags.Ephemeral, embeds: [helpEmbed()] });
     },
   },
 ];
+
+// the pings are a role, so discord keeps the list; it only exists in the home server
+async function setPings(member, wantsIn, roleId = process.env.COUPON_ROLE_ID) {
+  if (!roleId || !member || !member.guild.roles.cache.has(roleId)) return `Pings only work in the KaniCasino server. Join it from ${SITE}`;
+  try {
+    if (wantsIn) await member.roles.add(roleId);
+    else await member.roles.remove(roleId);
+  } catch (err) {
+    console.error("bot pings:", err.message);
+    return "I could not change that right now. Try again in a moment.";
+  }
+  return wantsIn
+    ? "You're on the list. I'll ping you for coupon drops and raffles. `/pings` with List me out stops it."
+    : "You're off the list. No more pings from me. `/pings` with List me in brings them back.";
+}
 
 // /help and the mention's "what else can you do?" say the same thing
 function helpEmbed() {
@@ -309,10 +340,11 @@ function helpEmbed() {
       "`/showcase` your pinned character and standing",
       "`/topfan` who in this server collects a character hardest",
       "`/leaderboard` the players in this server",
+      "`/pings` get pinged for coupon drops and raffles, or stop",
       "",
       `Everything else, and every case, is at ${SITE}`,
     ].join("\n")
   );
 }
 
-module.exports = { commands, onCooldown, runOpen, seriesMenu, casesMenu, categoryFor, failedFrame, helpEmbed };
+module.exports = { commands, onCooldown, runOpen, seriesMenu, casesMenu, categoryFor, failedFrame, helpEmbed, setPings };

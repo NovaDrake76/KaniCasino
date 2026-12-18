@@ -31,7 +31,7 @@ import {
   addToSlip,
   formatCountdown,
   kpText,
-  quickPick,
+  freshQuickPick,
   removeFromSlip,
   repeatTickets,
   slipRoom,
@@ -304,6 +304,7 @@ export const useLotteryServices = () => {
 
   const held = state && state.me ? state.me.count : 0;
   const room = slipRoom(held, slip.length);
+  const heldPicks = state && state.me ? state.me.tickets.map((t) => t.numbers) : [];
   const walletBalance: number = userData?.walletBalance ?? 0;
   const total = slipTotal(slip);
   const locked = verification.needed && verification.enforced;
@@ -316,7 +317,7 @@ export const useLotteryServices = () => {
   };
 
   const fillPick = () => {
-    setPick(quickPick());
+    setPick(freshQuickPick([...heldPicks, ...slip]));
     play("lottery.pick");
   };
 
@@ -328,7 +329,7 @@ export const useLotteryServices = () => {
 
   const addMany = (count: number) => {
     if (room === 0) return;
-    setSlip(addQuickPicks(slip, count, held));
+    setSlip(addQuickPicks(slip, count, held, Math.random, heldPicks));
     play("lottery.pick");
   };
 

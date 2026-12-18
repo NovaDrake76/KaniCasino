@@ -84,7 +84,8 @@ test("a draw with no winner says nothing and opens the next", async () => {
   const channel = fakeChannel({ 1: { primaryGuild: null }, 2: { primaryGuild: null }, 3: error(10007) });
   await turn(channel, { now: NOW });
   assert.strictEqual(channel.edited.length, 1);
-  assert.deepStrictEqual(channel.sent.map((m) => m.content), ["The raffle is open!"]);
+  assert.strictEqual(channel.sent.length, 1);
+  assert.match(channel.sent[0].content, /The raffle is open!$/);
 });
 
 test("a restart repeats nothing that is already up", async () => {
@@ -126,7 +127,10 @@ test("the button says what is missing, and enters nobody without the tag", async
 });
 
 test("every raffle post names the site and the open one carries the button", () => {
-  const open = raffleMessage(base);
+  const open = raffleMessage(base, { role: "77" });
+  assert.strictEqual(open.content, "<@&77> The raffle is open!");
+  assert.deepStrictEqual(open.allowedMentions, { roles: ["77"] });
+  assert.deepStrictEqual(raffleMessage(base, { role: "" }).allowedMentions, { roles: [] });
   const closed = raffleMessage(base, { closed: true });
   const button = (message) => message.components[0].toJSON().components[0];
   assert.strictEqual(button(open).custom_id, "raffle:r1");
@@ -135,4 +139,22 @@ test("every raffle post names the site and the open one carries the button", () 
   for (const m of [open, closed, raffleResultMessage({ ...base, winner: { discordId: "2", username: "a_b" } })]) {
     assert.ok(JSON.stringify(m.embeds[0].toJSON()).includes(HOST));
   }
+});
+
+test("/pings puts the role on and takes it off, and says so outside the home server", async () => {
+  const { setPings } = require("./commands");
+  const done = [];
+  const member = (has, fail) => ({
+    guild: { roles: { cache: { has: () => has } } },
+    roles: {
+      add: async (id) => (fail ? Promise.reject(new Error("no")) : done.push(["add", id])),
+      remove: async (id) => done.push(["remove", id]),
+    },
+  });
+  assert.match(await setPings(member(true), true, "77"), /on the list/);
+  assert.match(await setPings(member(true), false, "77"), /off the list/);
+  assert.deepStrictEqual(done, [["add", "77"], ["remove", "77"]]);
+  assert.match(await setPings(member(false), true, "77"), /only work in the KaniCasino server/);
+  assert.match(await setPings(member(true, true), true, "77"), /could not change/);
+  assert.strictEqual(done.length, 2);
 });

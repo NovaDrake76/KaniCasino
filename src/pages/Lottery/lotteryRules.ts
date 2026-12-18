@@ -56,10 +56,23 @@ export const slipRoom = (held: number, slip: number) => Math.max(0, CAP - held -
 export const addToSlip = (slip: number[][], pick: number[], held: number): number[][] =>
   pick.length === PICK && slipRoom(held, slip.length) > 0 ? [...slip, sortPick(pick)] : slip;
 
-export const addQuickPicks = (slip: number[][], count: number, held: number, random: () => number = Math.random): number[][] => [
-  ...slip,
-  ...Array.from({ length: Math.min(count, slipRoom(held, slip.length)) }, () => quickPick(random)),
-];
+const QUICK_TRIES = 50;
+
+// a quick pick that is none of the tickets in `taken`; after enough tries it settles for a repeat
+export const freshQuickPick = (taken: number[][], random: () => number = Math.random): number[] => {
+  const seen = new Set(taken.map((t) => sortPick(t).join("-")));
+  let pick = quickPick(random);
+  for (let i = 1; i < QUICK_TRIES && seen.has(pick.join("-")); i++) pick = quickPick(random);
+  return pick;
+};
+
+// `mine` is what the player already holds in this draw, so a random ticket never doubles one of those either
+export const addQuickPicks = (slip: number[][], count: number, held: number, random: () => number = Math.random, mine: number[][] = []): number[][] => {
+  const next = [...slip];
+  const add = Math.min(count, slipRoom(held, slip.length));
+  for (let i = 0; i < add; i++) next.push(freshQuickPick([...mine, ...next], random));
+  return next;
+};
 
 // the last draw's tickets again, in their order and duplicates kept, as many as the cap still has room for
 export const repeatTickets = (slip: number[][], tickets: number[][], held: number): number[][] => [
