@@ -292,7 +292,7 @@ const BlackjackView: React.FC<BlackjackViewProps> = ({
                     title={h.rollId ? i18n.t("blackjack.verifyRoll", { id: h.rollId }) : i18n.t("blackjack.noRollId")}
                     className={`px-2 py-0.5 rounded text-xs font-semibold bg-[#19172D] border border-[#2A2840] hover:bg-[#281D3F] ${OUTCOME_TEXT[h.outcome || ""] || "text-white"}`}
                   >
-                    {h.payout > 0 ? `+${h.payout}` : `-${h.betAmount}`}
+                    {h.payout >= h.staked ? `+${h.payout - h.staked}` : `-${h.staked - h.payout}`}
                   </button>
                 ))}
               </div>

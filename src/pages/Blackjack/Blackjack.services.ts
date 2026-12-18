@@ -55,11 +55,12 @@ export const useBlackjackServices = () => {
   const pushHistory = (settled: BlackjackHandState) => {
     // refresh() replays a settled hand on mount and on the 409 resync, so the hand id is
     // what decides whether this one has already been counted
+    // doubling doubles the hand's own bet and a split makes two of them, so the stake
+    // is the sum of the hands plus whatever insurance cost
+    const staked = settled.hands.reduce((sum, h) => sum + (h.bet || 0), 0) + (settled.insuranceBet || 0);
+    const payout = settled.totalPayout || 0;
     if (trackedHand.current !== settled.handId) {
       trackedHand.current = settled.handId;
-      // doubling doubles the hand's own bet and a split makes two of them, so the stake
-      // is the sum of the hands plus whatever insurance cost
-      const staked = settled.hands.reduce((sum, h) => sum + (h.bet || 0), 0) + (settled.insuranceBet || 0);
       track({ game: "blackjack", wagered: staked, payout: settled.totalPayout || 0 });
     }
     setHistory((h) =>
@@ -67,9 +68,10 @@ export const useBlackjackServices = () => {
         {
           handId: settled.handId,
           rollId: settled.rollId,
-          outcome: settled.hands[0].outcome,
-          payout: settled.totalPayout,
-          betAmount: settled.betAmount,
+          // one hand keeps its own outcome, a split or an insured round goes by what it netted
+          outcome: settled.hands.length === 1 && !settled.insuranceBet ? settled.hands[0].outcome : payout > staked ? "win" : payout === staked ? "push" : "lose",
+          payout,
+          staked,
         },
         ...h,
       ].slice(0, HISTORY_SIZE)

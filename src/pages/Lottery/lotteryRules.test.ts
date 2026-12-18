@@ -8,6 +8,7 @@ import {
   PRICE,
   PRIZES,
   addQuickPicks,
+  freshQuickPick,
   addToSlip,
   formatCountdown,
   kpText,
@@ -89,6 +90,18 @@ describe("the slip", () => {
     expect(addQuickPicks([], 10, 0)).toHaveLength(10);
     expect(addQuickPicks([[1, 2, 3]], 10, 45)).toHaveLength(5);
     expect(addQuickPicks([], 5, 50)).toHaveLength(0);
+  });
+
+  it("never quick picks a ticket already on the slip or held in the draw", () => {
+    const slip = addQuickPicks([], 50, 0);
+    expect(new Set(slip.map((t) => t.join("-"))).size).toBe(50);
+    // a generator that keeps landing on 1 2 3 before it moves on
+    const rolls = [0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.5];
+    let i = 0;
+    const random = () => rolls[Math.min(i++, rolls.length - 1)];
+    expect(freshQuickPick([[3, 2, 1]], random)).not.toEqual([1, 2, 3]);
+    i = 0;
+    expect(addQuickPicks([], 1, 0, random, [[1, 2, 3]])[0]).not.toEqual([1, 2, 3]);
   });
 
   it("repeats the last draw's tickets in their order, duplicates kept, up to what is left of the cap", () => {

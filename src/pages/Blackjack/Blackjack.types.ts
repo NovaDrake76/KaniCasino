@@ -37,7 +37,7 @@ export interface BlackjackHistoryEntry {
   rollId: string | null;
   outcome: string | null;
   payout: number;
-  betAmount: number;
+  staked: number;
 }
 
 export type BlackjackPhase = "idle" | "player" | "revealing" | "settled";

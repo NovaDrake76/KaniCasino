@@ -202,7 +202,7 @@ function couponMessage(coupon, { random = Math.random, role = process.env.COUPON
 const RAFFLE_TAG = "KANI";
 
 // the open raffle. closed is the same post once it is drawn, with the button off
-function raffleMessage(raffle, { closed = false } = {}) {
+function raffleMessage(raffle, { closed = false, role = process.env.COUPON_ROLE_ID } = {}) {
   const at = Math.floor(new Date(raffle.closesAt).getTime() / 1000);
   const embed = new EmbedBuilder()
     .setColor(GOLD)
@@ -215,7 +215,8 @@ function raffleMessage(raffle, { closed = false } = {}) {
     new ButtonBuilder().setCustomId(`raffle:${raffle.id}`).setLabel(closed ? "Closed" : "Enter the raffle").setStyle(ButtonStyle.Primary).setDisabled(closed)
   );
   const message = { allowedMentions: { parse: [] }, embeds: [embed], components: [row] };
-  return closed ? message : { ...message, content: "The raffle is open!" };
+  if (closed) return message;
+  return { ...message, content: `${role ? `<@&${role}> ` : ""}The raffle is open!`, allowedMentions: { roles: role ? [role] : [] } };
 }
 
 // the only person this pings is the winner

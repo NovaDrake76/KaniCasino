@@ -15,11 +15,18 @@ interface Transaction {
   createdAt: string;
 }
 
+// the charges a blackjack hand adds after the deal, each its own row
+const BLACKJACK_EXTRA: Record<string, string> = { double: "blackjack.double", split: "blackjack.split", insurance: "gameInfo.blackjack.outInsurance" };
+
 // the labels resolve per call rather than sitting in a module map, which would hold
 // whatever language the bundle loaded in
 const describe = (tx: Transaction): string => {
   const base = i18n.exists(`balance.${tx.type}`) ? i18n.t(`balance.${tx.type}`) : tx.type;
   const m = tx.meta || {};
+  if (tx.type === "blackjack_bet") {
+    const extra = Object.keys(BLACKJACK_EXTRA).find((k) => m[k]);
+    if (extra) return `${base} (${i18n.t(BLACKJACK_EXTRA[extra])})`;
+  }
   if (tx.type === "market_buy" && m.reversal) return i18n.t("balance.purchaseReversed");
   if (tx.type === "case_open" && m.caseTitle) {
     return m.quantity > 1

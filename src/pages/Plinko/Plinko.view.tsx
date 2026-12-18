@@ -74,6 +74,8 @@ const pulsePegElement = (row: number, index: number) => {
   peg.animate(PEG_PULSE, { duration: 350, easing: "ease-out" });
 };
 
+const SETTLE_GRACE_MS = 500;
+
 const FallingBall = memo(({ ball, onSettle }: { ball: PlinkoBall; onSettle: (ball: PlinkoBall) => void }) => {
   const frames = useMemo(() => ballKeyframes(ball.path, Math.random), [ball.path]);
 
@@ -88,6 +90,12 @@ const FallingBall = memo(({ ball, onSettle }: { ball: PlinkoBall; onSettle: (bal
     );
     return () => timers.forEach(clearTimeout);
   }, [frames]);
+
+  // the animation's own callback can go missing, and a ball that never settles sits in its bin and holds a place on the board
+  useEffect(() => {
+    const timer = setTimeout(() => onSettle(ball), DROP_DURATION_S * 1000 + SETTLE_GRACE_MS);
+    return () => clearTimeout(timer);
+  }, [ball, onSettle]);
 
   return (
     <motion.circle
