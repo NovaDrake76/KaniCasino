@@ -1,5 +1,6 @@
 const { MessageFlags } = require("discord.js");
 const api = require("./api");
+const { perksOf, LOOK_MS } = require("./boosts");
 const { noticeEmbed, raffleMessage, raffleResultMessage, RAFFLE_TAG } = require("./embeds");
 
 // the channel the daily raffle runs in, which also decides whose tag counts. unset, there is no raffle
@@ -42,7 +43,12 @@ async function pressed(interaction) {
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const say = (text) => interaction.editReply({ embeds: [noticeEmbed(text)] });
   if (!(await tagged(interaction.guild, interaction.user.id))) {
-    return say(`You're not wearing the **${RAFFLE_TAG}** tag. Pick it under Server Tag in your Discord profile settings, then press the button again.`);
+    const { tag } = await perksOf(interaction.guild);
+    return say(
+      tag
+        ? `You're not wearing the **${RAFFLE_TAG}** tag. Pick it under Server Tag in your Discord profile settings, then press the button again.`
+        : `The server lost its **${RAFFLE_TAG}** tag, so nobody new can enter. If you were already in, you still are.`
+    );
   }
   try {
     const entry = await api.raffleEnter(interaction.customId.split(":")[1], interaction.user.id);
@@ -61,27 +67,37 @@ async function post(channel, raffle) {
   await api.rafflePosted(raffle.id, message.id);
 }
 
-// one pass over where the raffle stands, and when to look again. everything done is recorded on the site,
-// so a restart at any point picks up at the step it stopped on
-async function turn(channel, { now = Date.now(), mayOpen = false } = {}) {
-  const state = await api.raffle();
-  let raffle = state.raffle;
-  if (!raffle && !mayOpen) return Date.parse(state.nextAt);
+const close = async (channel, raffle, paused) => {
+  if (raffle.messageId) await channel.messages.edit(raffle.messageId, raffleMessage(raffle, { closed: true, paused })).catch(() => {});
+};
+
+// one pass over where the raffle stands, and when the next step is due: never while the server has no tag to wear.
+// everything done is recorded on the site, so a restart at any point picks up at the step it stopped on
+async function turn(channel, { now = Date.now() } = {}) {
+  const { tag } = await perksOf(channel.guild);
+  let { raffle } = await api.raffle();
   if (raffle && !raffle.settledAt) {
     const closesAt = Date.parse(raffle.closesAt);
+    if (closesAt > now && !tag && !raffle.entrants.length) {
+      await api.raffleCancel(raffle.id);
+      await close(channel, raffle, true);
+      return Infinity;
+    }
     if (closesAt > now) {
       if (!raffle.messageId) await post(channel, raffle);
       return closesAt;
     }
-    raffle = await api.raffleDraw(raffle.id, await wearing(channel.guild, raffle.entrants));
+    // losing the tag took it off everybody, so whoever got in while it was there still counts
+    raffle = await api.raffleDraw(raffle.id, tag ? await wearing(channel.guild, raffle.entrants) : raffle.entrants);
     console.log(`bot: raffle drawn, ${raffle.winner ? "one winner" : "no winner"} from ${raffle.entrants.length} entries`);
   }
   if (raffle && !raffle.announcedAt) {
-    if (raffle.messageId) await channel.messages.edit(raffle.messageId, raffleMessage(raffle, { closed: true })).catch(() => {});
+    await close(channel, raffle, !tag);
     // with no winner the old post just closes
     if (raffle.winner) await channel.send(raffleResultMessage(raffle));
     await api.rafflePosted(raffle.id);
   }
+  if (!tag) return Infinity;
   const next = await api.raffleOpen();
   await post(channel, next);
   return Date.parse(next.closesAt);
@@ -90,19 +106,18 @@ async function turn(channel, { now = Date.now(), mayOpen = false } = {}) {
 function start(client) {
   if (!CHANNEL_ID) return null;
   let timer = null;
-  // the first raffle ever waits for the draw hour; every later one opens as the last is drawn
-  let mayOpen = false;
+  let due = null;
   const run = async () => {
-    let at = Date.now() + RETRY_MS;
+    let wait = RETRY_MS;
     try {
-      const channel = await client.channels.fetch(CHANNEL_ID);
-      at = await turn(channel, { mayOpen });
-      mayOpen = true;
-      console.log(`bot: raffle next looked at ${new Date(at).toISOString()}`);
+      const at = await turn(await client.channels.fetch(CHANNEL_ID));
+      if (at !== due) console.log(at === Infinity ? "bot: no server tag, the raffle is paused" : `bot: raffle draws at ${new Date(at).toISOString()}`);
+      due = at;
+      wait = Math.min(LOOK_MS, Math.max(1000, at - Date.now()));
     } catch (err) {
       console.error("bot raffle:", err.message);
     }
-    timer = setTimeout(run, Math.max(1000, at - Date.now()));
+    timer = setTimeout(run, wait);
   };
   run();
   return () => clearTimeout(timer);

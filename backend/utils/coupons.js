@@ -16,13 +16,19 @@ const MAX_MINUTES = 30 * 24 * 60;
 
 const envNumber = (name, fallback) => (process.env[name] !== undefined && process.env[name] !== "" ? Number(process.env[name]) : fallback);
 
-// what the bot's daily drop pays is set here, never by the bot, so a leaked bot secret can only drop what this allows
-const dropTerms = () => ({
-  amount: envNumber("COUPON_DROP_AMOUNT", 1000),
-  maxRedemptions: envNumber("COUPON_DROP_MAX", 25),
-  minutes: envNumber("COUPON_DROP_MINUTES", 180),
-  perDay: envNumber("COUPON_DROPS_PER_DAY", 1),
-});
+// what a day of drops is worth by server boosts, the last row reached counts. players were promised these, so a change here needs announcing
+const DROP_LEVELS = [
+  { boosts: 0, amount: 0, perDay: 0 },
+  { boosts: 1, amount: 500, perDay: 1 },
+  { boosts: 2, amount: 1000, perDay: 1 },
+  { boosts: 3, amount: 1000, perDay: 2 },
+];
+
+// the bot only says how many boosts there are, so a leaked bot secret can drop no more than the last row
+const dropTerms = (boosts) => {
+  const { amount, perDay } = DROP_LEVELS.filter((level) => boosts >= level.boosts).pop();
+  return { amount, perDay, maxRedemptions: envNumber("COUPON_DROP_MAX", 25), minutes: envNumber("COUPON_DROP_MINUTES", 180) };
+};
 
 const makeCode = () => Array.from(crypto.randomBytes(CODE_LENGTH), (byte) => ALPHABET[byte % ALPHABET.length]).join("");
 
@@ -67,9 +73,9 @@ async function create({ amount, maxRedemptions, minutes, code, source, createdBy
 }
 
 // the bot's drop: the terms above, a random code, and at most perDay of them each utc day
-async function drop(now = new Date()) {
-  const terms = dropTerms();
-  if (!(terms.perDay > 0)) return { code: 409, body: { message: "Drops are switched off", reason: "off" } };
+async function drop(boosts, now = new Date()) {
+  const terms = dropTerms(boosts);
+  if (!terms.perDay) return { code: 409, body: { message: "No boosts, no drop", reason: "off" } };
   const day = new Date(Math.floor(now.getTime() / DAY_MS) * DAY_MS);
   const today = await Coupon.countDocuments({ source: "discord", createdAt: { $gte: day } });
   if (today >= terms.perDay) return { code: 409, body: { message: "Today's drop is already out", reason: "dropped" } };
