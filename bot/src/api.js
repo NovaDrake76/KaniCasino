@@ -80,11 +80,13 @@ module.exports = {
   // the interaction id is what stops one command charging twice if the gateway replays it
   openCase: (discordId, interactionId, caseId, quantity) =>
     post("/discord/open", { discordId, interactionId, caseId, quantity }),
-  // the server sets the amount, the cap and the clock; the bot only asks for today's drop
-  dropCoupon: () => post("/discord/coupons"),
+  // the site sets the amount, the cap and the clock from the boosts; the bot only counts them and says when
+  couponTerms: (boosts) => get(`/discord/coupons?boosts=${boosts}`),
+  dropCoupon: (boosts) => post("/discord/coupons", { boosts }),
   // the daily raffle: the bot posts it and reads the tags, the site keeps the entries, picks and pays
   raffle: () => get("/discord/raffle"),
   raffleOpen: () => post("/discord/raffle/open"),
+  raffleCancel: (raffleId) => post("/discord/raffle/cancel", { raffleId }),
   raffleEnter: (raffleId, discordId) => post("/discord/raffle/enter", { raffleId, discordId }),
   raffleDraw: (raffleId, tagged) => post("/discord/raffle/draw", { raffleId, tagged }),
   rafflePosted: (raffleId, messageId) => post("/discord/raffle/posted", { raffleId, messageId }),

@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { nextDropAt, windowOf, perDayOf, partEnd } = require("./coupons");
+const api = require("./api");
+const { nextDropAt, windowOf, partEnd, look } = require("./coupons");
 const { couponMessage } = require("./embeds");
 
 const HOUR = 60 * 60 * 1000;
@@ -40,10 +41,80 @@ test("two drops a day land one in each half of the window", () => {
 test("one drop a day keeps the old schedule: after a drop, tomorrow's window", () => {
   const hours = { from: 12, to: 23 };
   assert.strictEqual(nextDropAt(partEnd(at("2026-12-08T13:10:00Z"), hours, 1), () => 0, hours, 1), at("2026-12-09T12:00:00Z"));
-  assert.strictEqual(perDayOf(undefined), 1);
-  assert.strictEqual(perDayOf("2"), 2);
-  assert.strictEqual(perDayOf("0"), 1);
-  assert.strictEqual(perDayOf("lots"), 1);
+});
+
+// a server with this many boosts, and a site that answers the way the real one does
+function world(boosts) {
+  const w = { boosts, asked: [], sent: [], fail: null };
+  w.channel = {
+    guild: { fetch: async () => ({ premiumSubscriptionCount: w.boosts, features: [] }) },
+    send: async (message) => w.sent.push(message),
+  };
+  api.couponTerms = async (n) => ({ perDay: n >= 3 ? 2 : n >= 1 ? 1 : 0 });
+  api.dropCoupon = async (n) => {
+    w.asked.push(n);
+    if (w.fail) throw w.fail;
+    return { code: "K7QX9MPLA2", amount: 1000, expiresAt: "2026-12-27T17:00:00Z" };
+  };
+  w.look = (plan, iso, random = () => 0) => look(w.channel, plan, { now: at(iso), random });
+  return w;
+}
+
+test("a boost that lapses or lands replans the day at the next look", async () => {
+  const w = world(3);
+  const three = await w.look(null, "2026-12-27T08:00:00Z");
+  assert.deepStrictEqual(three, { perDay: 2, at: at("2026-12-27T12:00:00Z"), tries: 0 });
+  // a fourth boost buys no more drops, so the plan stands
+  w.boosts = 4;
+  assert.strictEqual(await w.look(three, "2026-12-27T09:00:00Z"), three);
+
+  w.boosts = 1;
+  const one = await w.look(three, "2026-12-27T09:15:00Z", () => 0.999999);
+  assert.strictEqual(one.perDay, 1);
+  assert.ok(one.at > at("2026-12-27T22:59:00Z"), "one drop has the whole window");
+
+  w.boosts = 0;
+  const none = await w.look(one, "2026-12-27T14:00:00Z");
+  assert.strictEqual(none.at, Infinity);
+  assert.strictEqual(await w.look(none, "2026-12-28T14:00:00Z"), none);
+
+  w.boosts = 1;
+  assert.strictEqual((await w.look(none, "2026-12-28T14:15:00Z")).at, at("2026-12-28T14:16:00Z"));
+  assert.deepStrictEqual(w.asked, [], "a replan drops nothing by itself");
+});
+
+test("a due drop tells the site the boosts there are now, then waits for the next part", async () => {
+  const w = world(3);
+  const plan = { perDay: 2, at: at("2026-12-27T14:00:00Z"), tries: 0 };
+  w.boosts = 5;
+  const next = await w.look(plan, "2026-12-27T14:00:01Z");
+  assert.deepStrictEqual(w.asked, [5]);
+  assert.strictEqual(w.sent.length, 1);
+  assert.strictEqual(next.at, at("2026-12-27T17:30:00Z"));
+});
+
+test("a drop that fails is tried again three times, one already out is not", async () => {
+  const w = world(1);
+  w.fail = new Error("fetch failed");
+  let plan = { perDay: 1, at: at("2026-12-27T14:00:00Z"), tries: 0 };
+  for (const [when, then] of [["14:00", "14:15"], ["14:15", "14:30"], ["14:30", "14:45"]]) {
+    plan = await w.look(plan, `2026-12-27T${when}:00Z`);
+    assert.strictEqual(plan.at, at(`2026-12-27T${then}:00Z`));
+  }
+  plan = await w.look(plan, "2026-12-27T14:45:00Z");
+  assert.deepStrictEqual(plan, { perDay: 1, at: at("2026-12-28T12:00:00Z"), tries: 0 });
+
+  w.fail = Object.assign(new Error("already out"), { status: 409 });
+  plan = await w.look({ perDay: 1, at: at("2026-12-28T12:00:00Z"), tries: 0 }, "2026-12-28T12:00:00Z");
+  assert.strictEqual(plan.at, at("2026-12-29T12:00:00Z"));
+  assert.strictEqual(w.sent.length, 0);
+});
+
+test("a drop missed by hours is not made up in the middle of the night", async () => {
+  const w = world(1);
+  const next = await w.look({ perDay: 1, at: at("2026-12-27T22:50:00Z"), tries: 0 }, "2026-12-28T03:00:00Z");
+  assert.deepStrictEqual(w.asked, []);
+  assert.strictEqual(next.at, at("2026-12-28T12:00:00Z"));
 });
 
 test("a window that makes no sense falls back to the default", () => {

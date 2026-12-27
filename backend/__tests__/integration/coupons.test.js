@@ -30,7 +30,8 @@ const redeem = (user, code) => as(user, request(app).post("/coupons/redeem").sen
 const coupon = (fields = {}) =>
   Coupon.create({ code: "KANIDROP42", amount: 500, maxRedemptions: 25, expiresAt: new Date(Date.now() + 3600000), source: "admin", ...fields });
 const walletOf = async (user) => (await User.findById(user._id).lean()).walletBalance;
-const drop = () => request(app).post("/discord/coupons").set("x-bot-secret", process.env.DISCORD_BOT_SECRET);
+const drop = (boosts = 2, body = {}) => request(app).post("/discord/coupons").set("x-bot-secret", process.env.DISCORD_BOT_SECRET).send({ boosts, ...body });
+const terms = (query) => request(app).get(`/discord/coupons${query}`).set("x-bot-secret", process.env.DISCORD_BOT_SECRET);
 
 // the lock date is in the future for the whole suite; a test that needs the lock on moves it for itself
 const withVerifyLock = async (fn) => {
@@ -110,25 +111,50 @@ describe("redeeming a coupon", () => {
 });
 
 describe("the bot's daily drop", () => {
-  afterEach(() => {
-    delete process.env.COUPON_DROP_AMOUNT;
-    delete process.env.COUPON_DROPS_PER_DAY;
-  });
-
   it("is refused without the bot secret", async () => {
-    const res = await request(app).post("/discord/coupons").set("x-bot-secret", "not-the-secret-at-all");
+    const res = await request(app).post("/discord/coupons").set("x-bot-secret", "not-the-secret-at-all").send({ boosts: 3 });
     expect(res.status).toBe(403);
+    expect((await request(app).get("/discord/coupons?boosts=3")).status).toBe(403);
     expect(await Coupon.countDocuments()).toBe(0);
   });
 
-  it("drops one random code a day on the server's terms, never the bot's", async () => {
-    process.env.COUPON_DROP_AMOUNT = "750";
+  it("follows the server's boosts, and more boosts than the last level pay no more", async () => {
+    const worth = async (boosts) => {
+      const { amount, perDay } = (await terms(`?boosts=${boosts}`)).body;
+      return [amount, perDay];
+    };
+    expect(await worth(0)).toEqual([0, 0]);
+    expect(await worth(1)).toEqual([500, 1]);
+    expect(await worth(2)).toEqual([1000, 1]);
+    expect(await worth(3)).toEqual([1000, 2]);
+    expect(await worth(4)).toEqual([1000, 2]);
+    expect(await worth(9999)).toEqual([1000, 2]);
+  });
 
-    const first = await drop().send({ amount: 999999 });
-    const second = await drop();
+  it("drops nothing without a boost, or when the bot does not say how many there are", async () => {
+    const none = await drop(0);
+    expect(none.status).toBe(409);
+    expect(none.body.reason).toBe("off");
+    for (const boosts of [null, "", "many", -1, 1.5]) expect((await drop(boosts)).status).toBe(400);
+    expect((await terms("")).status).toBe(400);
+    expect(await Coupon.countDocuments()).toBe(0);
+  });
+
+  it("caps the day at what the boosts allow now, not at what they allowed this morning", async () => {
+    expect((await drop(3)).status).toBe(201);
+    // a boost lapsed after the first drop, so the second one is off
+    expect((await drop(2)).body.reason).toBe("dropped");
+    expect((await drop(3)).status).toBe(201);
+    expect((await drop(3)).body.reason).toBe("dropped");
+    expect(await Coupon.countDocuments()).toBe(2);
+  });
+
+  it("drops one random code a day on the server's terms, never the bot's", async () => {
+    const first = await drop(1, { amount: 999999, perDay: 50 });
+    const second = await drop(1);
 
     expect(first.status).toBe(201);
-    expect(first.body).toMatchObject({ amount: 750, maxRedemptions: 25, source: "discord", redeemed: 0 });
+    expect(first.body).toMatchObject({ amount: 500, maxRedemptions: 25, source: "discord", redeemed: 0 });
     expect(first.body.code).toMatch(/^[A-HJ-NP-Z2-9]{10}$/);
     expect(new Date(first.body.expiresAt).getTime() - Date.now()).toBeGreaterThan(59 * 60000);
     expect(second.status).toBe(409);

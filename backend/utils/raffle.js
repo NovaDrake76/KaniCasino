@@ -46,10 +46,7 @@ const summary = (r) =>
 const refuse = (code, reason, message) => ({ code, body: { message, reason } });
 const latest = () => Raffle.findOne({}).sort({ closesAt: -1 }).lean();
 
-// the newest raffle, and when the first one ever would open
-async function state(now = new Date()) {
-  return { code: 200, body: { raffle: summary(await latest()), nextAt: drawAfter(now.getTime()) } };
-}
+const state = async () => ({ code: 200, body: { raffle: summary(await latest()) } });
 
 async function open(now = new Date()) {
   const last = await latest();
@@ -63,6 +60,12 @@ async function open(now = new Date()) {
     if (e && e.code === 11000) return refuse(409, "open", "That day already has its raffle");
     throw e;
   }
+}
+
+// takes back an open raffle nobody has entered, for when the server tag goes and nobody can. its day is free again if the tag returns
+async function cancel(raffleId) {
+  const done = await Raffle.deleteOne({ _id: raffleId, settledAt: null, entrants: { $size: 0 } });
+  return done.deletedCount ? { code: 200, body: { ok: true } } : refuse(409, "entered", "That raffle has entries or is over");
 }
 
 // the winners of the last few raffles, who sit out unless nobody else is left
@@ -93,8 +96,8 @@ async function enter(raffleId, discordId, now = new Date()) {
   return { code: 200, body: { entered: true, closesAt: raffle.closesAt, resting: isResting(await resting(raffle.closesAt), user) } };
 }
 
-// `tagged` is who the bot saw wearing the server tag just now. the pick, the record and the credit are one transaction,
-// and the settledAt guard is what makes a repeated draw answer with the first one's winner
+// `tagged` is who the bot still counts: whoever wears the server tag now, or everyone once the server has lost it. the pick, the record
+// and the credit are one transaction, and the settledAt guard is what makes a repeated draw answer with the first one's winner
 async function draw(raffleId, tagged, now = new Date()) {
   const raffle = await Raffle.findById(raffleId).lean();
   if (!raffle) return refuse(404, "unknown", "No such raffle");
@@ -138,4 +141,4 @@ async function posted(raffleId, messageId, now = new Date()) {
   return done.matchedCount ? { code: 200, body: { ok: true } } : refuse(404, "unknown", "No such raffle");
 }
 
-module.exports = { terms, drawAfter, state, open, enter, draw, posted };
+module.exports = { terms, state, open, cancel, enter, draw, posted };

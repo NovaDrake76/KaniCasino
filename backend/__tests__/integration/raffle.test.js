@@ -154,6 +154,31 @@ describe("drawing", () => {
   });
 });
 
+describe("taking back a raffle nobody can enter", () => {
+  it("drops an empty one and frees its day for the next", async () => {
+    const id = (await post("open")).body.id;
+    expect((await post("cancel", { raffleId: id })).status).toBe(200);
+    expect(await Raffle.countDocuments()).toBe(0);
+
+    const user = await makeUser();
+    expect((await post("enter", { raffleId: id, discordId: user.discordId })).body.reason).toBe("closed");
+    expect((await post("open")).status).toBe(201);
+  });
+
+  it("never touches one with an entry or one already drawn", async () => {
+    const user = await makeUser();
+    const id = (await post("open")).body.id;
+    await post("enter", { raffleId: id, discordId: user.discordId });
+    const drawn = await closed([], { daysAgo: 1, settledAt: new Date() });
+
+    expect((await post("cancel", { raffleId: id })).status).toBe(409);
+    expect((await post("cancel", { raffleId: String(drawn._id) })).status).toBe(409);
+    expect((await post("cancel", {})).status).toBe(400);
+    expect((await request(app).post("/discord/raffle/cancel").send({ raffleId: id })).status).toBe(403);
+    expect(await Raffle.countDocuments()).toBe(2);
+  });
+});
+
 it("remembers which posts are up", async () => {
   const id = (await post("open")).body.id;
   await post("posted", { raffleId: id, messageId: "123456789012345678" });

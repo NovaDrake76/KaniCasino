@@ -620,10 +620,21 @@ router.get("/preview/:caseId", botOnly, async (req, res) => {
   }
 });
 
-// the daily coupon drop. the terms are the server's own, so the bot only says when
+const boostsOf = (value) => (/^\d{1,4}$/.test(String(value)) ? Number(value) : null);
+
+// what a day of drops is worth at this many boosts, for the bot to spread them over
+router.get("/coupons", botOnly, (req, res) => {
+  const boosts = boostsOf(req.query.boosts);
+  if (boosts === null) return res.status(400).json({ message: "Missing boosts" });
+  res.json(coupons.dropTerms(boosts));
+});
+
+// the daily coupon drop. the terms are the server's own, so the bot only says when and how many boosts there are
 router.post("/coupons", botOnly, async (req, res) => {
   try {
-    const r = await coupons.drop();
+    const boosts = boostsOf(req.body && req.body.boosts);
+    if (boosts === null) return res.status(400).json({ message: "Missing boosts" });
+    const r = await coupons.drop(boosts);
     res.status(r.code).json(r.body);
   } catch (err) {
     console.error("discord coupon:", err.message);
@@ -646,6 +657,7 @@ const badRaffle = { code: 400, body: { message: "Missing raffleId, discordId or 
 
 router.get("/raffle", botOnly, raffleRoute(() => raffle.state()));
 router.post("/raffle/open", botOnly, raffleRoute(() => raffle.open()));
+router.post("/raffle/cancel", botOnly, raffleRoute(({ raffleId }) => (mongoose.isValidObjectId(raffleId) ? raffle.cancel(String(raffleId)) : badRaffle)));
 router.post("/raffle/enter", botOnly, raffleRoute(({ raffleId, discordId }) =>
   mongoose.isValidObjectId(raffleId) && isSnowflake(discordId) ? raffle.enter(String(raffleId), String(discordId)) : badRaffle
 ));

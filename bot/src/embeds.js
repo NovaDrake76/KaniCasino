@@ -201,14 +201,14 @@ function couponMessage(coupon, { random = Math.random, role = process.env.COUPON
 
 const RAFFLE_TAG = "KANI";
 
-// the open raffle. closed is the same post once it is drawn, with the button off
-function raffleMessage(raffle, { closed = false, role = process.env.COUPON_ROLE_ID } = {}) {
+// the open raffle. closed is the same post once it is drawn, with the button off; paused says why no new one follows
+function raffleMessage(raffle, { closed = false, paused = false, role = process.env.COUPON_ROLE_ID } = {}) {
   const at = Math.floor(new Date(raffle.closesAt).getTime() / 1000);
   const embed = new EmbedBuilder()
     .setColor(GOLD)
     .setTitle(`Daily raffle: ${num(raffle.amount)} K₽`)
     .setDescription(
-      closed ? "This one is over." : `Wear the **${RAFFLE_TAG}** server tag and press the button.\nOnly one winner! Drawn <t:${at}:R>.`
+      closed ? `This one is over.${paused ? ` The raffle is paused until the **${RAFFLE_TAG}** tag is back.` : ""}` : `Wear the **${RAFFLE_TAG}** server tag and press the button.\nOnly one winner! Drawn <t:${at}:R>.`
     )
     .setFooter({ text: HOST });
   const row = new ActionRowBuilder().addComponents(
