@@ -274,3 +274,34 @@ describe("what a fill tells everyone else", () => {
     expect(sent.rooms).toHaveLength(0);
   });
 });
+
+describe("opening a market from the backoffice", () => {
+  const open = async (outcomes) => {
+    const admin = await makeUser({ isAdmin: true });
+    return auth(request(app).post("/admin/predictions"), admin).send({ title: "Do aliens exist", outcomes });
+  };
+
+  it("starts even when no odds are given", async () => {
+    const res = await open(["Yes", "No"]);
+    expect(res.status).toBe(201);
+    expect(res.body.outcomes.map((o) => o.priceBps)).toEqual([5200, 5200]);
+  });
+
+  it("starts at the odds it was given, and trades from there", async () => {
+    const res = await open([{ label: "Yes", odds: 11 }, { label: "No", odds: 89 }]);
+    expect(res.status).toBe(201);
+    expect(res.body.outcomes.map((o) => [o.key, o.label, o.priceBps])).toEqual([["o1", "Yes", 1144], ["o2", "No", 9256]]);
+
+    const player = await makeUser();
+    const fill = await auth(request(app).post(`/predictions/${res.body.slug}/trade`), player).send({ outcome: "o1", action: "buy", shares: 10 });
+    expect(fill.status).toBe(200);
+    expect((await User.findById(player._id)).walletBalance).toBe(50000 - 2);
+  });
+
+  it("says what is wrong with the odds and opens nothing", async () => {
+    const res = await open([{ label: "Yes", odds: 60 }, { label: "No", odds: 50 }]);
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("The odds add up to 110, not 100");
+    expect(await Prediction.countDocuments()).toBe(0);
+  });
+});

@@ -6,13 +6,15 @@
 //
 // idempotent on the slug: a market that already exists is left exactly as it is, so a
 // half-finished run is fixed by running it again.
+//
+// an outcome is a label, or { "label": "Yes", "odds": 11 } to open at 11% instead of even. odds add up to 100.
 
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
 const mongoose = require("mongoose");
 const Prediction = require("../models/Prediction");
-const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS, openingPrices } = require("../utils/predictionMath");
+const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS, oddsOf } = require("../utils/predictionMath");
 
 const slugify = (title) =>
   String(title)
@@ -23,6 +25,8 @@ const slugify = (title) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
+const labelOf = (outcome) => (typeof outcome === "string" ? outcome : outcome && outcome.label);
+
 function validate(spec, index) {
   const where = `market ${index + 1} (${spec.title || "untitled"})`;
   if (!spec.title) throw new Error(`${where}: needs a title`);
@@ -31,6 +35,12 @@ function validate(spec, index) {
     throw new Error(`${where}: needs at least two outcomes`);
   }
   if (spec.outcomes.length > 8) throw new Error(`${where}: at most eight outcomes`);
+  if (spec.outcomes.some((o) => !labelOf(o))) throw new Error(`${where}: every outcome needs a label`);
+  try {
+    oddsOf(spec.outcomes);
+  } catch (err) {
+    throw new Error(`${where}: ${err.message}`);
+  }
   if (!spec.endsAt || isNaN(new Date(spec.endsAt).getTime())) throw new Error(`${where}: needs a valid endsAt`);
   if (new Date(spec.endsAt).getTime() <= Date.now()) throw new Error(`${where}: endsAt is in the past`);
 }
@@ -58,7 +68,6 @@ async function main() {
 
     const vigBps = spec.vigBps || DEFAULT_VIG_BPS;
     const impactBps = spec.impactBps || DEFAULT_IMPACT_BPS;
-    const prices = openingPrices(spec.outcomes.length, vigBps);
     const doc = {
       slug,
       title: spec.title,
@@ -70,19 +79,13 @@ async function main() {
       impactBps,
       exposureCap: spec.exposureCap || 50000,
       boardOrder: Number.isFinite(spec.boardOrder) ? spec.boardOrder : 0,
-      outcomes: spec.outcomes.map((label, i) => ({
-        key: `o${i + 1}`,
-        label,
-        priceBps: prices[i],
-        shares: 0,
-        volume: 0,
-      })),
+      outcomes: Prediction.openBook(spec.outcomes, vigBps),
     };
 
     if (!commit) {
       console.log(`  would open  ${slug}`);
       console.log(`      ${spec.title}`);
-      console.log(`      ${spec.outcomes.join(" / ")}  @ ${prices.map((p) => (p / 100).toFixed(0) + "%").join(" / ")}`);
+      console.log(`      ${doc.outcomes.map((o) => `${o.label} ${(o.priceBps / 100).toFixed(0)}%`).join(" / ")}`);
       console.log(`      ends ${doc.endsAt.toISOString()}  impact ${impactBps}bps  cap ${doc.exposureCap} K  order ${doc.boardOrder}`);
       console.log(`      image ${spec.image || "(none)"}`);
       opened += 1;

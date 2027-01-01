@@ -226,7 +226,7 @@ export interface NewMarket {
   image?: string;
   category?: string;
   endsAt?: string | null;
-  outcomes: string[];
+  outcomes: { label: string; odds?: number }[];
   impactBps?: number;
   exposureCap?: number;
   boardOrder?: number;

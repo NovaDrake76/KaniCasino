@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS, openingPrices } = require("../utils/predictionMath");
+const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS, oddsOf, openingPrices } = require("../utils/predictionMath");
 
 // an outcome lives on its market rather than in its own collection: they are read
 // together, written together in one atomic update, and never queried on their own.
@@ -65,9 +65,9 @@ const PredictionSchema = new mongoose.Schema(
 PredictionSchema.index({ status: 1, endsAt: 1 });
 PredictionSchema.index({ category: 1, status: 1 });
 
-// build the opening book for a set of labels
+// build the opening book for a set of labels, or of { label, odds } to start somewhere other than even
 PredictionSchema.statics.openBook = function (labels, vigBps = DEFAULT_VIG_BPS) {
-  const prices = openingPrices(labels.length, vigBps);
+  const prices = openingPrices(labels.length, vigBps, oddsOf(labels));
   return labels.map((label, i) => ({
     key: typeof label === "string" ? `o${i + 1}` : label.key || `o${i + 1}`,
     label: typeof label === "string" ? label : label.label,

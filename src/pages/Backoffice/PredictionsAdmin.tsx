@@ -11,6 +11,7 @@ import {
   voidAdminMarket,
   updateAdminMarket,
 } from "../../services/admin/AdminServices";
+import { readOutcomes } from "./outcomeLines";
 
 const say = (error: unknown, fallback: string) => {
   const body = (error as { response?: { data?: { message?: string } } })?.response?.data;
@@ -44,7 +45,7 @@ const NewMarketForm: React.FC<{ onCreated: () => void }> = ({ onCreated }) => {
   });
 
   const create = async () => {
-    const outcomes = draft.outcomes.split("\n").map((line) => line.trim()).filter(Boolean);
+    const outcomes = readOutcomes(draft.outcomes);
     if (!draft.title.trim() || outcomes.length < 2) {
       return toast.error("A market needs a title and at least two outcomes", { theme: "dark" });
     }
@@ -91,7 +92,10 @@ const NewMarketForm: React.FC<{ onCreated: () => void }> = ({ onCreated }) => {
         <input placeholder="Category" {...field("category")} />
         <input type="datetime-local" {...field("endsAt")} />
       </div>
-      <textarea rows={3} placeholder="One outcome per line" {...field("outcomes")} />
+      <label className="flex flex-col gap-1 text-xs text-ink-muted">
+        One outcome per line, with starting odds if it should not open even (Yes = 11)
+        <textarea rows={3} {...field("outcomes")} />
+      </label>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <label className="flex flex-col gap-1 text-xs text-ink-muted">
           Price impact per share (bps)

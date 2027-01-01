@@ -318,7 +318,7 @@ router.put(
 const Prediction = require("../models/Prediction");
 const PredictionPosition = require("../models/PredictionPosition");
 const settlement = require("../utils/predictionSettlement");
-const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS } = require("../utils/predictionMath");
+const { DEFAULT_VIG_BPS, DEFAULT_IMPACT_BPS, oddsOf } = require("../utils/predictionMath");
 
 // a market the admin writes is still text a player reads, so it goes through the filter
 function cleanText(...parts) {
@@ -357,6 +357,12 @@ router.post("/predictions", isAuthenticated, isAdmin, async (req, res) => {
 
     const dirty = cleanText(title, description, ...labels);
     if (dirty) return res.status(400).json({ message: "That wording is not allowed" });
+
+    try {
+      oddsOf(outcomes);
+    } catch (err) {
+      return res.status(400).json({ message: err.message });
+    }
 
     const vig = Number.isFinite(Number(vigBps)) ? Math.max(0, Math.min(3000, Number(vigBps))) : DEFAULT_VIG_BPS;
     const base = slugify(title) || "market";
