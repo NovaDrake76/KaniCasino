@@ -5,6 +5,7 @@ const {
   DEFAULT_VIG_BPS,
   DEFAULT_IMPACT_BPS,
   targetSum,
+  oddsOf,
   openingPrices,
   rampCost,
   toKp,
@@ -30,6 +31,36 @@ describe("the opening book", () => {
 
   it("refuses a market with fewer than two outcomes", () => {
     expect(() => openingPrices(1)).toThrow();
+  });
+
+  it("opens at the odds it was written with, plus the vig", () => {
+    expect(openingPrices(2, DEFAULT_VIG_BPS, [11, 89])).toEqual([1144, 9256]);
+    expect(openingPrices(4, DEFAULT_VIG_BPS, [53, 37, 6, 4])).toEqual([5512, 3848, 624, 416]);
+  });
+
+  it("adds up to one plus the vig at any odds, and stays inside the price limits", () => {
+    for (const odds of [[99, 1], [1, 99], [97, 1, 1, 1], [33.3, 33.3, 33.4], [12.5, 37.5, 25, 25], [93, 1, 1, 1, 1, 1, 1, 1]]) {
+      const prices = openingPrices(odds.length, DEFAULT_VIG_BPS, odds);
+      expect(total(prices)).toBe(targetSum());
+      expect(Math.min(...prices)).toBeGreaterThanOrEqual(PRICE_MIN);
+      expect(Math.max(...prices)).toBeLessThanOrEqual(PRICE_MAX);
+    }
+  });
+});
+
+describe("the odds on an outcome", () => {
+  it("are optional, for all of them or for none", () => {
+    expect(oddsOf(["Yes", "No"])).toBeNull();
+    expect(oddsOf([{ label: "Yes" }, { label: "No", odds: "" }])).toBeNull();
+    expect(oddsOf([{ label: "Yes", odds: 11 }, { label: "No", odds: "89" }])).toEqual([11, 89]);
+    expect(() => oddsOf([{ label: "Yes", odds: 11 }, "No"])).toThrow(/every outcome/);
+  });
+
+  it("have to be possible and add up to a hundred", () => {
+    expect(() => oddsOf([{ odds: 0 }, { odds: 100 }])).toThrow(/1 to 99/);
+    expect(() => oddsOf([{ odds: "half" }, { odds: 50 }])).toThrow(/1 to 99/);
+    expect(() => oddsOf([{ odds: 60 }, { odds: 50 }])).toThrow("The odds add up to 110, not 100");
+    expect(oddsOf([{ odds: 33.3 }, { odds: 33.3 }, { odds: 33.4 }])).toEqual([33.3, 33.3, 33.4]);
   });
 });
 

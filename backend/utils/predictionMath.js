@@ -26,10 +26,26 @@ const sum = (list) => list.reduce((total, n) => total + n, 0);
 // what a set of prices is supposed to add up to
 const targetSum = (vigBps = DEFAULT_VIG_BPS) => ONE + vigBps;
 
-// the opening book for a market: every outcome equally likely, inflated by the vig
-function openingPrices(outcomeCount, vigBps = DEFAULT_VIG_BPS) {
+// the odds a market was written with, in percent, or null when it was written without any
+function oddsOf(outcomes) {
+  const odds = outcomes.map((o) => (o && o.odds !== undefined && o.odds !== null && o.odds !== "" ? Number(o.odds) : null));
+  if (odds.every((n) => n === null)) return null;
+  if (odds.some((n) => !(n >= 1 && n <= 99))) throw new Error("Give every outcome odds from 1 to 99, or none of them");
+  const added = Math.round(sum(odds) * 100) / 100;
+  if (added !== 100) throw new Error(`The odds add up to ${added}, not 100`);
+  return odds;
+}
+
+// the opening book for a market, inflated by the vig: at the odds given, or every outcome equally likely
+function openingPrices(outcomeCount, vigBps = DEFAULT_VIG_BPS, odds = null) {
   if (outcomeCount < 2) throw new Error("a market needs at least two outcomes");
   const total = targetSum(vigBps);
+  if (odds) {
+    // the favourite is held to the price cap and the rest share what is left, like after a trade
+    const prices = odds.map((n) => Math.round((n * total) / 100));
+    const top = prices.indexOf(Math.max(...prices));
+    return rebalance(prices, top, prices[top], vigBps);
+  }
   const each = Math.floor(total / outcomeCount);
   const prices = new Array(outcomeCount).fill(clampPrice(each));
   return settleRounding(prices, total);
@@ -152,6 +168,7 @@ module.exports = {
   DEFAULT_VIG_BPS,
   clampPrice,
   targetSum,
+  oddsOf,
   openingPrices,
   rampCost,
   toKp,
